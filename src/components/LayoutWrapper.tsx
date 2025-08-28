@@ -9,7 +9,7 @@ interface LayoutWrapperProps {
 
 export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-y-auto ">
       <div className="flex flex-1">
         {/* Sidebar */}
         <Sidebar />
@@ -24,10 +24,9 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
           <main className="flex-1 p-4 bg-white overflow-y-auto">
             {children}
           </main>
+          <Footer />
         </div>
       </div>
-
-      <Footer />
     </div>
   );
 }

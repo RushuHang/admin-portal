@@ -28,13 +28,13 @@ const menuItems: MenuItem[] = [
     label: "Configuration",
     icon: "pi pi-cog",
     children: [
-      { label: "Bank Detail" },
+      { label: "Bank Detail", url: "/config/bank" },
       {
         label: "Colors",
         children: [{ label: "Primary" }, { label: "Secondary" }],
       },
-      { label: "Change Profile" },
-      { label: "Transaction Type" },
+      { label: "Change Profile", url: "/config/profile" },
+      { label: "Transaction Type", url: "/config/transaction" },
     ],
   },
   {
@@ -45,7 +45,7 @@ const menuItems: MenuItem[] = [
   {
     label: "Settlement",
     icon: "pi pi-dollar",
-    children: [{ label: "Session" }, { label: "NRB Settlement" }],
+    children: [{ label: "Session", url: "/settlement/session" }, { label: "NRB Settlement" }],
   },
 ];
 
@@ -62,24 +62,24 @@ export default function Sidebar() {
  const renderSubMenu = (items: SubMenuItem[], level = 1) => {
   return (
     <div
-      className={`ml-${level * 4} mt-1 space-y-1 border-l pl-3 border-gray-200`}
+      className={`ml-${level * 4} mt-1 space-y-1 border-l pl-3 border-primary-blue`}
     >
       {items.map((child) => {
-        const isOpen = openMenus.includes(child.label); // ✅ define isOpen here
+        const isOpen = openMenus.includes(child.label);
 
         return (
           <div key={child.label}>
             {child.url ? (
               <Link
                 to={child.url}
-                className="block py-1.5 px-2 text-sm text-gray-700 hover:bg-gray-100 transition"
+                className="block py-1.5 px-2 text-sm text-gray-700 hover:bg-blue-200 transition"
               >
                 {child.label}
               </Link>
             ) : (
               <button
                 onClick={() => child.children && toggleMenu(child.label)}
-                className="flex items-center justify-between w-full py-1.5 px-2 text-sm text-gray-700 hover:bg-gray-100 transition"
+                className="flex items-center justify-between w-full py-1.5 px-2 text-sm text-gray-700 hover:bg-blue-200 transition"
               >
                 <span>{child.label}</span>
                 {child.children && (
@@ -127,7 +127,7 @@ export default function Sidebar() {
             <div key={item.label}>
               <button
                 onClick={() => toggleMenu(item.label)}
-                className={`flex items-center justify-between w-full py-2 px-2 rounded-md hover:bg-gray-100 transition ${collapsed ? "justify-center" : ""
+                className={`flex items-center justify-between w-full py-2 px-2 rounded-md hover:bg-blue-200 transition ${collapsed ? "justify-center" : ""
                   }`}
               >
                 <div className="flex items-center gap-2">
