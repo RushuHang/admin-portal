@@ -9,21 +9,16 @@ interface LayoutWrapperProps {
 
 export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   return (
-    <div className="min-h-screen flex flex-col overflow-y-auto ">
-      <div className="flex flex-1">
-        {/* Sidebar */}
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
+      <div className="flex flex-1 overflow-y-auto">
         <Sidebar />
 
-        <div className="flex flex-col flex-1 max-h-screen">
-          {/* Navbar (sticky top in right column) */}
+        <div className="flex flex-col flex-1 min-w-0">
           <div className="sticky top-0 z-20">
             <Navbar />
           </div>
+          <main className="flex-1 p-4 bg-white">{children}</main>
 
-          {/* Main Content (independent scrollable area) */}
-          <main className="flex-1 p-4 bg-white overflow-y-auto">
-            {children}
-          </main>
           <Footer />
         </div>
       </div>
