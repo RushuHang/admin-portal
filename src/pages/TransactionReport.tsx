@@ -83,7 +83,7 @@ export default function Transaction() {
         <FilterPanel onSelect={(field) => console.log("Selected:", field)} />
       )}
 
-      <div className="relative mt-5 max-h-96 overflow-y-auto">
+      <div className="relative mt-5 max-h-[500px] overflow-y-auto">
         <table className="min-w-full border border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
           <thead className=" text-gray-700 uppercase text-sm z-10">
             <tr>

@@ -21,7 +21,7 @@ const menuItems: MenuItem[] = [
     children: [
       { label: "Transaction Report", url: "/reports/transaction" },
       { label: "NRB Report", url:"reports/nrb" },
-      { label: "Account Validation" },
+      { label: "Account Validation", url: "reports/validation" },
     ],
   },
   {
