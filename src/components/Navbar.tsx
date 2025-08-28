@@ -1,4 +1,6 @@
+// import { BreadCrumb } from 'primereact/breadcrumb';
 import { useEffect, useRef, useState } from "react";
+import CustomBreadcrumb from "./CustomBreadcrumb";
 
 export default function Navbar() {
     const [open, setOpen] = useState(false);
@@ -13,10 +15,24 @@ export default function Navbar() {
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
+
+     // breadcrumb items
+    // const items = [
+    //     { label: "Home", url: "/" },
+    //     { label: "Reports", url: "/reports" },
+    //     { label: "Transaction", url: "/reports/transaction" },
+    // ];
+
+    // const home = { icon: "pi pi-home", url: "/" };
+
     return (
         <nav className="w-full bg-secondary border-b border-gray-200 p-2 flex items-center justify-between">
-            {/* Left: Title */}
-            <h1 className="text-lg font-semibold">Dashboard</h1>
+            {/* Left: Breadcrumb */}
+            {/* <div className="flex items-center p-2">
+                <BreadCrumb model={items} home={home} />
+            </div> */}
+            <CustomBreadcrumb/>
+
 
             {/* Right:Searchbar*/}
             <div className="flex gap-6 items-center">

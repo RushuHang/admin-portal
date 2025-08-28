@@ -1,5 +1,6 @@
 import { Button } from "primereact/button";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 type SubMenuItem = {
   label: string;
@@ -18,8 +19,8 @@ const menuItems: MenuItem[] = [
     label: "Reports",
     icon: "pi pi-file",
     children: [
-      { label: "Transaction Report" },
-      { label: "NRB Report" },
+      { label: "Transaction Report", url: "/reports/transaction" },
+      { label: "NRB Report", url:"reports/nrb" },
       { label: "Account Validation" },
     ],
   },
@@ -58,17 +59,26 @@ export default function Sidebar() {
     );
   };
 
-  const renderSubMenu = (items: SubMenuItem[], level = 1) => {
-    return (
-      <div
-        className={`ml-${level * 4} mt-1 space-y-1 border-l pl-3 border-gray-200`}
-      >
-        {items.map((child) => {
-          const isOpen = openMenus.includes(child.label);
-          return (
-            <div key={child.label}>
+ const renderSubMenu = (items: SubMenuItem[], level = 1) => {
+  return (
+    <div
+      className={`ml-${level * 4} mt-1 space-y-1 border-l pl-3 border-gray-200`}
+    >
+      {items.map((child) => {
+        const isOpen = openMenus.includes(child.label); // ✅ define isOpen here
+
+        return (
+          <div key={child.label}>
+            {child.url ? (
+              <Link
+                to={child.url}
+                className="block py-1.5 px-2 text-sm text-gray-700 hover:bg-gray-100 transition"
+              >
+                {child.label}
+              </Link>
+            ) : (
               <button
-                onClick={() => (child.children ? toggleMenu(child.label) : null)}
+                onClick={() => child.children && toggleMenu(child.label)}
                 className="flex items-center justify-between w-full py-1.5 px-2 text-sm text-gray-700 hover:bg-gray-100 transition"
               >
                 <span>{child.label}</span>
@@ -80,22 +90,21 @@ export default function Sidebar() {
                   />
                 )}
               </button>
+            )}
 
-              {isOpen &&
-                child.children &&
-                renderSubMenu(child.children, level + 1)}
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
+            {isOpen && child.children && renderSubMenu(child.children, level + 1)}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 
   return (
     <aside
-      className={`${
-        collapsed ? "w-16" : "w-64"
-      }  sticky top-0 bg-gray-200 border-r border-gray-200 p-3 flex flex-col transition-all duration-300`}
+      className={`${collapsed ? "w-16" : "w-64"
+        }  sticky top-0 bg-gray-200 border-r border-gray-200 p-3 flex flex-col transition-all duration-300`}
     >
       {/* Collapse Button */}
       <div className="flex justify-between items-center mb-4">
@@ -118,9 +127,8 @@ export default function Sidebar() {
             <div key={item.label}>
               <button
                 onClick={() => toggleMenu(item.label)}
-                className={`flex items-center justify-between w-full py-2 px-2 rounded-md hover:bg-gray-100 transition ${
-                  collapsed ? "justify-center" : ""
-                }`}
+                className={`flex items-center justify-between w-full py-2 px-2 rounded-md hover:bg-gray-100 transition ${collapsed ? "justify-center" : ""
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   {item.icon && <i className={`${item.icon} text-gray-600`} />}
@@ -130,9 +138,8 @@ export default function Sidebar() {
                   item.children &&
                   item.children.length > 0 && (
                     <i
-                      className={`pi pi-chevron-${
-                        isOpen ? "down" : "right"
-                      } text-gray-500 text-xs`}
+                      className={`pi pi-chevron-${isOpen ? "down" : "right"
+                        } text-gray-500 text-xs`}
                     />
                   )}
               </button>
