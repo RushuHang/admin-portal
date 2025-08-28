@@ -14,12 +14,16 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
         {/* Sidebar */}
         <Sidebar />
 
-        {/* Right Column */}
-        <div className="flex flex-col flex-1">
-          <Navbar />
+        <div className="flex flex-col flex-1 max-h-screen">
+          {/* Navbar (sticky top in right column) */}
+          <div className="sticky top-0 z-20">
+            <Navbar />
+          </div>
 
-          {/* Main Content */}
-          <main className="flex-1 p-4 bg-white overflow-y-auto">{children}</main>
+          {/* Main Content (independent scrollable area) */}
+          <main className="flex-1 p-4 bg-white overflow-y-auto">
+            {children}
+          </main>
         </div>
       </div>
 

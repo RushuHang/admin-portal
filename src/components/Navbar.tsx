@@ -14,7 +14,7 @@ export default function Navbar() {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
     return (
-        <nav className="w-full bg-white border-b border-gray-200 p-4 flex items-center justify-between sticky top-0">
+        <nav className="w-full bg-secondary border-b border-gray-200 p-2 flex items-center justify-between">
             {/* Left: Title */}
             <h1 className="text-lg font-semibold">Dashboard</h1>
 

@@ -95,7 +95,7 @@ export default function Sidebar() {
     <aside
       className={`${
         collapsed ? "w-16" : "w-64"
-      } h-screen sticky top-0 bg-gray-50 border-r border-gray-200 p-3 flex flex-col transition-all duration-300`}
+      }  sticky top-0 bg-gray-200 border-r border-gray-200 p-3 flex flex-col transition-all duration-300`}
     >
       {/* Collapse Button */}
       <div className="flex justify-between items-center mb-4">
