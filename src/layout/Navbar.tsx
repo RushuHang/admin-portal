@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import CustomBreadcrumb from "./CustomBreadcrumb";
+import CustomBreadcrumb from "../components/CustomBreadcrumb";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
