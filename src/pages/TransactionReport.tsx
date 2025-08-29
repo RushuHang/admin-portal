@@ -83,9 +83,9 @@ export default function Transaction() {
         <FilterPanel onSelect={(field) => console.log("Selected:", field)} />
       )}
 
-      <div className="relative mt-5 max-h-[400px] overflow-y-auto">
+      <div className="relative mt-5 max-h-[440px] overflow-y-auto">
         <table className="min-w-full border border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
-          <thead className=" text-gray-700 uppercase text-sm z-10">
+          <thead className=" text-gray-500 uppercase text-sm z-10">
             <tr>
               {/* S.N. sticky left */}
               <th className="px-4 py-2 bg-gray-300 sticky top-0 z-30 w-[72px] min-w-[72px] shadow-[8px_0_8px_-8px_rgba(0,0,0,0.08)] text-center">

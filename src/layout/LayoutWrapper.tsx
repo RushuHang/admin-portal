@@ -17,10 +17,11 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
           <div className="sticky top-0 z-20">
             <Navbar />
           </div>
-          <main className="flex-1 p-4 bg-white">{children}</main>
-          <Footer />
+          <main className="flex-1 p-4 bg-light-blue">{children}</main>
+         
         </div>
       </div>
+       <Footer />
     </div>
   );
 }
