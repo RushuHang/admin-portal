@@ -1,4 +1,3 @@
-// src/pages/Transaction.tsx
 import { useMemo, useState } from "react";
 import FilterPanel from "../components/FIlterPanel";
 import data from "../data/data.json";
@@ -203,7 +202,7 @@ export default function Transaction() {
 
                   {/* Actions sticky right */}
                   <td className="px-4 py-2 text-center sticky right-0 bg-white z-10 w-[160px] min-w-[160px] shadow-[inset_8px_0_8px_-8px_rgba(0,0,0,0.06)]">
-                    :
+                    <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
                   </td>
                 </tr>
               );
