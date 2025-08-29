@@ -22,16 +22,15 @@
   --color-light: #f8f9fa;
   --color-dark: #eaeaec;
   --color-primary-blue: #1968b3;
+  --color-primary-white: #FAFAFA;
+  --color-light-blue: #F7F9FB;
+  --color-blue: #EFF6FF;
   --breakpoint-xs: 0;
   --breakpoint-sm: 576px;
   --breakpoint-md: 768px; /* tablet → small laptop */
   --breakpoint-lg: 1024px; /* laptop → desktop */
   --breakpoint-xl: 1280px; /* large desktop */
   --breakpoint-2xl: 1536px;
-  --font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", "Courier New", monospace;
-  --font-family-geomanist: "Geomanist Light", "Geomanist Regular", sans-serif;
+  --font-family-sans: ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }

@@ -15,10 +15,10 @@ export default function CustomBreadcrumb() {
       .join(" ");
 
   return (
-    <nav className="flex flex-wrap items-center gap-1 text-white">
+    <nav className="flex flex-wrap items-center gap-2 text-white">
       {/* Home */}
       <Link to="/" className="hover:underline flex items-center">
-        <i className="pi pi-home mr-1"></i>Home
+        <i className="pi pi-home m-2"></i>Home
       </Link>
 
       {segments.map((segment, index) => {
