@@ -83,7 +83,7 @@ export default function Transaction() {
         <FilterPanel onSelect={(field) => console.log("Selected:", field)} />
       )}
 
-      <div className="relative mt-5 max-h-[350px] overflow-y-auto">
+      <div className="relative mt-5 max-h-[400px] overflow-y-auto">
         <table className="min-w-full border border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
           <thead className=" text-gray-700 uppercase text-sm z-10">
             <tr>
@@ -196,7 +196,9 @@ export default function Transaction() {
                   <td className="px-4 py-2">{row.category_name}</td>
                   <td className="px-4 py-2">{row.category_code}</td>
                   <td className="px-4 py-2">{row.payment_processor}</td>
-                  <td className="px-4 py-2">{row.payer_mobile_number}</td>
+                  <td className="px-4 py-2 text-right">
+                    {row.payer_mobile_number}
+                  </td>
                   <td className="px-4 py-2">{row.payment_instrument_type}</td>
 
                   {/* Actions sticky right */}
