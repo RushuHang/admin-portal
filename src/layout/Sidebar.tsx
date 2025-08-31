@@ -116,7 +116,7 @@ export default function Sidebar() {
   const renderSubMenu = (items: SubMenuItem[], level = 1) => {
     return (
       <div
-        className={`ml-${level * 4} mt-1 space-y-1 border-l pl-3 border-primary-blue`}
+        className={`ml-${level * 3} mt-1 space-y-1 border-l pl-3 border-primary-blue`}
       >
         {items.map((child) => {
           const isOpen = openMenus.includes(child.label);
@@ -179,7 +179,7 @@ export default function Sidebar() {
           : "flex-row justify-between items-center"
           } mb-4`}
       >
-        <img src="/sct-logo.png" alt="logo" className="w-12 h-12 object-contain" />
+        <img src="/sct-logo.png" alt="logo" className="w-12 h-12 object-contain mx-2" />
 
         <Button
           icon="pi pi-bars"
