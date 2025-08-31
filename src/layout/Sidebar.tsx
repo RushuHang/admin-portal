@@ -1,5 +1,5 @@
 import { Button } from "primereact/button";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 
 type SubMenuItem = {
@@ -36,7 +36,10 @@ const menuItems: MenuItem[] = [
   {
     label: "Members",
     icon: "pi pi-users",
-    children: [{ label: "Member List", url: "/members/list" }, { label: "Member Settings", url: "/members/settings" }],
+    children: [
+      { label: "Member List", url: "/members/list" },
+      { label: "Member Settings", url: "/members/settings" },
+    ],
   },
   {
     label: "Settlement",
@@ -48,13 +51,49 @@ const menuItems: MenuItem[] = [
   },
 ];
 
+/* Collapsible container with smooth auto height */
+function Collapsible({
+  isOpen,
+  children,
+}: {
+  isOpen: boolean;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState("0px");
+
+  useEffect(() => {
+    if (isOpen) {
+      const scrollHeight = ref.current?.scrollHeight || 0;
+      setHeight(scrollHeight + "px");
+
+      // after transition ends → let it be auto
+      const timeout = setTimeout(() => setHeight("auto"), 500);
+      return () => clearTimeout(timeout);
+    } else {
+      const scrollHeight = ref.current?.scrollHeight || 0;
+      setHeight(scrollHeight + "px");
+      requestAnimationFrame(() => setHeight("0px"));
+    }
+  }, [isOpen]);
+
+  return (
+    <div
+      ref={ref}
+      style={{ maxHeight: height }}
+      className="overflow-hidden transition-[max-height] duration-300 ease-in-out"
+    >
+      {children}
+    </div>
+  );
+}
+
 export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [openParent, setOpenParent] = useState<string | null>(null); // only one parent open
-  const [openMenus, setOpenMenus] = useState<string[]>([]); // for nested children
+  const [openMenus, setOpenMenus] = useState<string[]>([]); // nested children
   const location = useLocation();
 
-  // toggle parent - only allow one open
   const toggleParent = (label: string) => {
     setOpenParent((prev) => (prev === label ? null : label));
   };
@@ -65,7 +104,6 @@ export default function Sidebar() {
     );
   };
 
-  // check if submenu or any of its children match current location
   const isSubMenuActive = (items?: SubMenuItem[]): boolean => {
     if (!items) return false;
     return items.some(
@@ -94,7 +132,7 @@ export default function Sidebar() {
                   className={({ isActive: navActive }) =>
                     `block py-1.5 px-2 text-sm rounded-md ${navActive || isActive
                       ? "text-primary-blue font-semibold"
-                      : "text-gray-700 hover:bg-gray-300 transition"
+                      : "text-gray-700 hover:bg-gray-200 transition"
                     }`
                   }
                 >
@@ -118,9 +156,10 @@ export default function Sidebar() {
                 </button>
               )}
 
-              {isOpen &&
-                child.children &&
-                renderSubMenu(child.children, level + 1)}
+              {/* Nested collapsible */}
+              <Collapsible isOpen={isOpen && !!child.children}>
+                {child.children && renderSubMenu(child.children, level + 1)}
+              </Collapsible>
             </div>
           );
         })}
@@ -131,28 +170,23 @@ export default function Sidebar() {
   return (
     <aside
       className={`${collapsed ? "w-16" : "w-64"
-        } sticky top-0 bg-primary-white border-r border-gray-200 p-3 flex flex-col transition-all duration-300`}
+        } sticky top-0 bg-primary-white border-r border-gray-200 p-3 select-none flex flex-col transition-all duration-300`}
     >
-      {/* Collapse Button */}
+      {/* Header with collapse button */}
       <div
-        className={`flex ${collapsed ? "flex-col items-center gap-2" : "flex-row justify-between items-center"
+        className={`flex ${collapsed
+          ? "flex-col items-center gap-2"
+          : "flex-row justify-between items-center"
           } mb-4`}
       >
-        {/* Logo */}
-        <img
-          src="/sct-logo.png"
-          alt="logo"
-          className="w-12 h-12 object-contain"
-        />
+        <img src="/sct-logo.png" alt="logo" className="w-12 h-12 object-contain" />
 
-        {/* Collapse Button */}
         <Button
           icon="pi pi-bars"
           className="p-button-text"
           onClick={() => setCollapsed((prev) => !prev)}
         />
       </div>
-
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto custom-scrollbar">
@@ -167,13 +201,19 @@ export default function Sidebar() {
                 className={`flex items-center justify-between mt-1 w-full py-1 px-2 rounded-md transition ${collapsed ? "justify-center" : ""
                   } ${isActive
                     ? "bg-blue text-primary-blue font-semibold"
-                    : "hover:bg-gray-300 text-gray-700"
+                    : "hover:bg-gray-200 text-gray-700"
                   }`}
               >
                 <div className="flex items-center gap-2">
-                  {item.icon && <i className={`${item.icon} text-gray-600`} />}
+                  {item.icon && <i className={`${item.icon} ${isActive ? "text-primary-blue" : "text-gray-600"
+                    }`} />}
                   {!collapsed && (
-                    <span className="font-medium">{item.label}</span>
+                    <span
+                      className={`font-medium ${isActive ? "text-primary-blue" : "text-gray-700"
+                        }`}
+                    >
+                      {item.label}
+                    </span>
                   )}
                 </div>
                 {!collapsed && item.children && item.children.length > 0 && (
@@ -185,14 +225,10 @@ export default function Sidebar() {
               </button>
 
               {!collapsed && (
-                <div
-                  className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-                    }`}
-                >
+                <Collapsible isOpen={isOpen && !!item.children}>
                   {item.children && renderSubMenu(item.children, 1)}
-                </div>
+                </Collapsible>
               )}
-
             </div>
           );
         })}
