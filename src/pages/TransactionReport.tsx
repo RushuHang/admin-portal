@@ -64,17 +64,24 @@ export default function Transaction() {
   return (
     <div className="p-6">
       {/* Filter toggle */}
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-3 items-center">
+        <span className="text-gray-700 font-sans font-semibold text-lg tracking-wide">
+          Filter
+        </span>
+
         <button
+          type="button"
+          aria-label={active ? "Deactivate filter" : "Activate filter"}
           onClick={() => setActive(!active)}
-          className={`flex items-center gap-2 px-4 py-2 rounded-md border transition hover:cursor-pointer ${
-            active
-              ? "bg-blue-500 text-white border-blue-500"
-              : "bg-white text-blue-500 border-blue-500"
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
+            active ? "bg-blue-600" : "bg-gray-300"
           }`}
         >
-          <i className="pi pi-filter"></i>
-          <span>{active ? "" : ""}</span>
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
+              active ? "translate-x-6" : "translate-x-1"
+            }`}
+          />
         </button>
       </div>
 
