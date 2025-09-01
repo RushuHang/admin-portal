@@ -1,11 +1,9 @@
-// src/types/transaction.ts
 
 export interface ApiEnvelope<T> {
   success: boolean;
   message: string;
   data: T;
   errorCode: string | null;
-  // some backends also send total; keep it optional
   total?: number;
 }
 

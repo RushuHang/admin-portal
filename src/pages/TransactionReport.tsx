@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getTransactionsResponse } from "../services/transactionApi";
 import type { Transaction } from "../types/transaction";
-import FilterPanel from "../components/FIlterPanel";
+import FilterPanel from "../components/FilterPanel";
 
 const formatNPR = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -33,7 +33,7 @@ export default function TransactionReport() {
         setLoading(true);
         setError(null);
 
-        const res = await getTransactionsResponse(page, pageSize, "REMI");
+        const res = await getTransactionsResponse(page, pageSize);
         if (!mounted) return;
 
         setRows(res.data);
@@ -106,7 +106,7 @@ export default function TransactionReport() {
                     transaction Date
                   </th>
                   <th className="px-4 py-2 sticky top-0 bg-gray-300 z-30">
-                    client Request Uniqu eId
+                    client Request UniqueId
                   </th>
                   <th className="px-4 py-2 sticky top-0 bg-gray-300 z-30">
                     category Name
