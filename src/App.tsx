@@ -6,6 +6,7 @@ import Members from "./pages/Members";
 import AccountValidation from "./pages/AccountValidation";
 import NRBReport from "./pages/NRBReport";
 import Settlement from "./pages/Settlement";
+import TransactionDetail from "./pages/TransactionDetail";
 import TransactionReport from "./pages/TransactionReport";
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/reports/transaction" element={<TransactionReport />} />
+          <Route path="/reports/transaction/details" element={<TransactionDetail />} />
           <Route path="/reports/nrb" element={<NRBReport />} />
           <Route path="/reports/validation" element={<AccountValidation />} />
           <Route path="/members" element={<Members />} />

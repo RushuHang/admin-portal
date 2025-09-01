@@ -23,7 +23,7 @@ const menuItems: MenuItem[] = [
         label: "Transaction Report",
         url: "/reports/transaction",
         children: [
-          { label: "Transaction Detail", url: "/reports/transaction/detail" },
+          { label: "Transaction Detail", url: "/reports/transaction/details" },
         ],
       },
       { label: "NRB Report", url: "/reports/nrb" },
