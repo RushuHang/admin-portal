@@ -1,0 +1,44 @@
+import axios, { AxiosError, } from "axios";
+import type {AxiosResponse, InternalAxiosRequestConfig } from "axios";
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL ?? "http://10.0.22.5:8080/api/v1/smartpay",
+  headers: { "Content-Type": "application/json" },
+ 
+  auth: {
+    username: import.meta.env.VITE_API_USER ?? "user",
+    password: import.meta.env.VITE_API_PASS ?? "test",
+  },
+});
+
+
+api.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    if (import.meta.env?.DEV) {
+      console.log( config.method?.toUpperCase(), config.baseURL , config.url);
+    }
+    
+    return config;
+  },
+  (error: AxiosError) => {
+    if (import.meta.env?.DEV) console.error("Request error:", error.message);
+    return Promise.reject(error);
+  }
+);
+
+
+api.interceptors.response.use(
+  <T>(response: AxiosResponse<T>) => {
+    if (import.meta.env?.DEV) {
+      console.log("Sucess", response.status, response.config.url);
+    }
+    return response;
+  },
+  (error: AxiosError) => {
+   
+    const payload = (error.response?.data as any) ?? error.message;
+    console.error(" API Error:", payload);
+    return Promise.reject(error);
+  }
+);
+
+export default api;
