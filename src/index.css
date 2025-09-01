@@ -37,3 +37,13 @@
 body {
   font-family: var(--font-family-sans);
 }
+
+.p-datatable .p-datatable-thead > tr > th {
+  @apply px-6 py-3 font-medium text-gray-700 bg-gray-50;
+  font-family: var(--font-family-sans);
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  @apply px-6 py-3 text-gray-600;
+  font-family: var(--font-family-sans);
+}
