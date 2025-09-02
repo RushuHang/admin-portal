@@ -1,7 +1,7 @@
+import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import axios, { AxiosError, } from "axios";
-import type {AxiosResponse, InternalAxiosRequestConfig } from "axios";
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "http://10.0.22.5:8080/api/v1/smartpay",
+  baseURL: import.meta.env.VITE_API_URL ?? "http://10.0.22.2:9091/api/v1/smartpay",
   headers: { "Content-Type": "application/json" },
  
   auth: {

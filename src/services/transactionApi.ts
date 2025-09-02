@@ -4,14 +4,11 @@ import type { TransactionResponse } from "../types/transaction";
 
 
 export async function getTransactionsResponse(
-  page: number,
-  pageSize: number,
-  categoryCode?: string
+
 ): Promise<TransactionResponse> {
-  const url = `/transaction?page=${page}&pageSize=${pageSize}`;
-  const body = categoryCode ? { categoryCode } : {};
-  const res = await api.post<TransactionResponse>(url, body);
-  return res.data; 
+  const url = `/transaction`;
+  const res = await api.get<TransactionResponse>(url);
+  return res.data;
 }
 
 
