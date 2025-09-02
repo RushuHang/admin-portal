@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Pagination from "../components/Pagination";
 import { getTransactions } from "../services/transactionApi";
 import type { Transaction } from "../types/transaction";
-import FIlterPanel from "../components/FIlterPanel";
+import Filter from "../components/Filter";
 import { getTransactionById } from "../services/transactionApi";
 
 const formatNPR = (n: number) =>
@@ -76,7 +76,7 @@ export default function TransactionReport() {
         </button>
       </div>
 
-      {active && <FIlterPanel />}
+      {active && <Filter />}
 
       {loading && (
         <div className="mt-6 text-sm text-gray-600">Loading transactions…</div>
