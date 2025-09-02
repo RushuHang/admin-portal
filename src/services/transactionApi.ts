@@ -9,7 +9,7 @@ export async function getTransactionsResponse(
   // categoryCode?: string
 ): Promise<TransactionResponse> {
   const url = `/transaction?page=${page}&pageSize=${pageSize}`;
-  // const body = categoryCode ? { categoryCode } : {};
+  // const body = categoryCode ? { categoryCode } : {};s
   const body = {};
   const res = await api.post<TransactionResponse>(url, body);
   return res.data; 

@@ -23,7 +23,7 @@
   --color-dark: #eaeaec;
   --color-primary-blue: #1968b3;
   --color-primary-white: #FAFAFA;
-  --color-light-blue: #F7F9FB;
+  --color-light-blue: #F9FBFE;
   --color-blue: #EFF6FF;
   --breakpoint-xs: 0;
   --breakpoint-sm: 576px;
@@ -37,3 +37,4 @@
 body {
   font-family: var(--font-family-sans);
 }
+
