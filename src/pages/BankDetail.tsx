@@ -11,6 +11,11 @@ const statusClasses: Record<string, string> = {
 export default function BankDetail() {
   const [banks, setBanks] = useState<Bank[]>([]);
   const [loading, setLoading] = useState(true);
+  const [openMenuCode, setOpenMenuCode] = useState<string | null>(null);
+
+  const toggleMenu = (code: string) => {
+    setOpenMenuCode(openMenuCode === code ? null : code);
+  };
 
   useEffect(() => {
     async function fetchBanks() {
@@ -78,9 +83,29 @@ export default function BankDetail() {
                     <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{bank.accountValidationUrl}</td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationUsername}</td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationPassword}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-10 w-[160px] min-w-[160px] bg-white">
-                      <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
+                    <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-10 w-[160px] min-w-[160px] bg-white  overflow-visible">
+                      <div className="flex items-center justify-center relative overflow-visible">
+                        <button
+                          onClick={() => toggleMenu(bank.bankCode)}
+                          className="p-2 hover:bg-gray-100 rounded-full"
+                        >
+                          <i className="pi pi-ellipsis-v text-gray-800"></i>
+                        </button>
+
+                        {/* Show eye icon only when active */}
+                        {openMenuCode === bank.bankCode && (
+                          <div className="absolute top-full mt-1 right-0 w-[140px] bg-white border border-gray-200 rounded-md shadow-lg z-50">
+                            <a
+                              href={`/banks/${bank.bankCode}`}
+                              className="block px-4 py-2 text-sm text-gray-700 bg-amber-400 hover:bg-gray-100"
+                            >
+                              View Details
+                            </a>
+                          </div>
+                        )}
+                      </div>
                     </td>
+
                   </tr>
                 ))}
               </tbody>
