@@ -23,7 +23,7 @@ const menuItems: MenuItem[] = [
         label: "Transaction Report",
         url: "/reports/transaction",
         children: [
-          { label: "Transaction Detail", url: "/reports/transaction/detail" },
+          { label: "Transaction Detail", url: "/reports/transaction/details" },
         ],
       },
       { label: "NRB Report", url: "/reports/nrb" },
@@ -34,7 +34,7 @@ const menuItems: MenuItem[] = [
     label: "Configuration",
     icon: "pi pi-cog",
     children: [
-      { label: "Bank Detail", url: "/config/bank" },
+      { label: "Bank Detail", url: "/config/bank-detail" },
       { label: "Change Profile", url: "/config/profile" },
       { label: "Transaction Type", url: "/config/transaction" },
     ],

@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
+import FilterPanel from "../components/FIlterPanel";
+import Pagination from "../components/Pagination";
 import { getTransactionsResponse } from "../services/transactionApi";
 import type { Transaction } from "../types/transaction";
+<<<<<<< HEAD
 import FilterPanel from "../components/FilterPanel";
+=======
+>>>>>>> 1acad156860f1936b229871d00e3444078217ea6
 
 const formatNPR = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -17,14 +22,9 @@ const statusClasses: Record<string, string> = {
 
 export default function TransactionReport() {
   const [active, setActive] = useState(false);
-
   const [rows, setRows] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -32,18 +32,18 @@ export default function TransactionReport() {
       try {
         setLoading(true);
         setError(null);
+<<<<<<< HEAD
 
         const res = await getTransactionsResponse(page, pageSize);
+=======
+        const res = await getTransactionsResponse(1, 1000, "REMI");
+>>>>>>> 1acad156860f1936b229871d00e3444078217ea6
         if (!mounted) return;
-
         setRows(res.data);
-
-        setTotal((res as any).total ?? res.data.length);
       } catch (e: any) {
         if (!mounted) return;
         setError(e?.message ?? "Failed to load transactions");
         setRows([]);
-        setTotal(0);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -51,17 +51,7 @@ export default function TransactionReport() {
     return () => {
       mounted = false;
     };
-  }, [page, pageSize]);
-
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const goTo = (p: number) => setPage(Math.min(Math.max(1, p), totalPages));
-  const onChangePageSize = (val: number) => {
-    setPageSize(val);
-    setPage(1);
-  };
-
-  const startIdx = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const endIdx = Math.min(page * pageSize, total);
+  }, []);
 
   return (
     <div className="p-6">
@@ -94,6 +84,7 @@ export default function TransactionReport() {
       {error && <div className="mt-6 text-sm text-red-600">Error: {error}</div>}
 
       {!loading && !error && (
+<<<<<<< HEAD
         <>
           <div className="relative mt-5 max-h-[400px] overflow-y-auto">
             <table className="min-w-full border border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
@@ -286,6 +277,108 @@ export default function TransactionReport() {
             </label>
           </div>
         </>
+=======
+        <Pagination data={rows} initialPageSize={10}>
+          {(pagedRows, startIdx) => (
+            <div className="relative mt-5 max-h-[400px] overflow-y-auto">
+              <table className="min-w-full border bg-white border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
+                <thead className="text-gray-700 uppercase text-sm whitespace-nowrap">
+                  <tr>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0 z-10 text-center w-[72px]">
+                      S.N.
+                    </th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Transaction Date</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Client Request Unique Id</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Category Name</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Category Code</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Currency</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Transaction Amount</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Fee Amount</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Payment Status</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Customer Remarks</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Debtor BankId</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Debit Bank Account Number</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Creditor Bank Id</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Credit Bank Account Number</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Member Name</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Member Code</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Payment Processor</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Payer Mobile Number</th>
+                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Payment Instrument Type</th>
+                    <th className="px-4 py-2 sticky right-0 top-0 bg-gray-200 z-40 w-[160px] min-w-[160px] shadow-[inset_8px_0_8px_-8px_rgba(0,0,0,0.1)]">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="text-gray-600 text-sm">
+                  {pagedRows.map((row, i) => {
+                    const sn = startIdx + i + 1;
+                    const statusKey = row.paymentStatus.toLowerCase();
+                    return (
+                      <tr key={`${row.transactionId}-${sn}`} className="hover:bg-gray-50">
+                        <td className="px-4 py-2 border-b border-gray-200 text-center">
+                          {sn}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">
+                          {new Date(row.transactionDate).toLocaleString()}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">
+                          {row.clientRequestUniqueId}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap">
+                          {row.categoryName}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">
+                          {row.categoryCode}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">{row.currency}</td>
+                        <td className="px-4 py-2 border-b border-gray-200 text-end">
+                          {formatNPR(row.transactionAmount)}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200 text-end">
+                          {row.feeAmount == null ? "—" : formatNPR(row.feeAmount)}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                              statusClasses[statusKey] || "bg-gray-100 text-gray-700"
+                            }`}
+                          >
+                            {row.paymentStatus}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">
+                          {row.customerRemarks ?? "—"}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">{row.debtorBankId}</td>
+                        <td className="px-4 py-2 border-b border-gray-200">
+                          {row.debitBankAccountNumber}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">
+                          {row.creditorBankId}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">
+                          {row.creditBankAccountNumber}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200">{row.memberName}</td>
+                        <td className="px-4 py-2 border-b border-gray-200">{row.memberCode}</td>
+                        <td className="px-4 py-2 border-b border-gray-200">{row.paymentProcessor}</td>
+                        <td className="px-4 py-2 border-b border-gray-200">{row.payerMobileNumber}</td>
+                        <td className="px-4 py-2 border-b border-gray-200">
+                          {row.paymentInstrumentType}
+                        </td>
+                        <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-10 w-[160px] min-w-[160px] bg-white">
+                          <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Pagination>
+>>>>>>> 1acad156860f1936b229871d00e3444078217ea6
       )}
     </div>
   );
