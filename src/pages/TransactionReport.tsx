@@ -1,10 +1,9 @@
-// TransactionReport.tsx (top)
 import { useEffect, useState } from "react";
 import Pagination from "../components/Pagination";
-import { getTransactionsFilter } from "../services/transactionApi";
+import { getTransactions } from "../services/transactionApi";
 import type { Transaction } from "../types/transaction";
-import FilterPanel from "../components/FIlterPanel";
-import type { TransactionFilter } from "../types/transactionFilter";
+import FIlterPanel from "../components/FIlterPanel";
+import { getTransactionById } from "../services/transactionApi";
 
 const formatNPR = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -23,7 +22,6 @@ export default function TransactionReport() {
   const [rows, setRows] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState<TransactionFilter>({});
 
   useEffect(() => {
     let mounted = true;
@@ -32,8 +30,7 @@ export default function TransactionReport() {
         setLoading(true);
         setError(null);
 
-        const res = await getTransactionsFilter(undefined, undefined, filters);
-
+        const res = await getTransactions();
         if (!mounted) return;
         setRows(res.data);
       } catch (e: any) {
@@ -47,7 +44,14 @@ export default function TransactionReport() {
     return () => {
       mounted = false;
     };
-  }, [filters]);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const txn = await getTransactionById(2);
+      console.log("Transaction by ID:", txn);
+    })();
+  }, []);
 
   return (
     <div className="p-6">
@@ -72,19 +76,7 @@ export default function TransactionReport() {
         </button>
       </div>
 
-      {active && (
-        <FilterPanel
-          initial={filters}
-          onApply={(f) => {
-            setFilters(f);
-            // if your Pagination is server-side, also reset page here
-          }}
-          onClear={() => {
-            setFilters({});
-            // reset page if server-side pagination
-          }}
-        />
-      )}
+      {active && <FIlterPanel />}
 
       {loading && (
         <div className="mt-6 text-sm text-gray-600">Loading transactions…</div>
