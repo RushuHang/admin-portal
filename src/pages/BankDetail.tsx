@@ -1,63 +1,45 @@
+import { useEffect, useState } from "react";
 import Pagination from "../components/Pagination";
-
-interface Bank {
-  Bank_Code: string;
-  Bank_Name: string;
-  Commission_Account_No: string;
-  Default_Branch_Code: string;
-  Status: "Active" | "Inactive";
-  Swift_Code: string;
-  Payment_Processor: string;
-  Account_Payment_Enable: boolean;
-  Mobile_Payment_Enable: boolean;
-  Account_Validation_URL: string;
-  Account_Validation_User: string;
-  Account_Validation_Password: string;
-}
+import { getBanks } from "../services/bankApi";
+import type { Bank } from "../types/bank";
 
 const statusClasses: Record<string, string> = {
-  Active: "bg-green-100 text-green-700",
-  Inactive: "bg-red-100 text-red-700",
+  ACTIVE: "bg-green-100 text-green-700",
+  INACTIVE: "bg-red-100 text-red-700",
 };
 
-const bankData: Bank[] = [
-  {
-    Bank_Code: "B001",
-    Bank_Name: "Everest Bank",
-    Commission_Account_No: "123-456-789",
-    Default_Branch_Code: "EB001",
-    Status: "Active",
-    Swift_Code: "EBENPKKA",
-    Payment_Processor: "Visa",
-    Account_Payment_Enable: true,
-    Mobile_Payment_Enable: false,
-    Account_Validation_URL: "https://api.everestbank.com/validate",
-    Account_Validation_User: "user1",
-    Account_Validation_Password: "pass1",
-  },
-  {
-    Bank_Code: "B002",
-    Bank_Name: "Nabil Bank",
-    Commission_Account_No: "987-654-321",
-    Default_Branch_Code: "NB002",
-    Status: "Inactive",
-    Swift_Code: "NABILPKA",
-    Payment_Processor: "MasterCard",
-    Account_Payment_Enable: true,
-    Mobile_Payment_Enable: true,
-    Account_Validation_URL: "https://api.nabilbank.com/validate",
-    Account_Validation_User: "user2",
-    Account_Validation_Password: "pass2",
-  },
-
-];
-
 export default function BankDetail() {
+  const [banks, setBanks] = useState<Bank[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [openMenuCode, setOpenMenuCode] = useState<string | null>(null);
+
+  const toggleMenu = (code: string) => {
+    setOpenMenuCode(openMenuCode === code ? null : code);
+  };
+
+  useEffect(() => {
+    async function fetchBanks() {
+      try {
+        const res = await getBanks();
+        setBanks(res.data);
+      } catch (err) {
+        console.error("Failed to fetch banks:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchBanks();
+  }, []);
+
   const yesNo = (val: boolean) => (val ? "Yes" : "No");
+
+  if (loading) {
+    return <div className="p-6 text-gray-600">Loading banks...</div>;
+  }
 
   return (
     <div className="p-6">
-      <Pagination data={bankData} initialPageSize={5}>
+      <Pagination data={banks} initialPageSize={5}>
         {(pagedBanks, startIdx) => (
           <div className="relative mt-5 max-h-[400px] overflow-y-auto">
             <table className="min-w-full border bg-white border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
@@ -83,27 +65,47 @@ export default function BankDetail() {
               </thead>
               <tbody className="text-gray-600 text-sm">
                 {pagedBanks.map((bank, i) => (
-                  <tr key={bank.Bank_Code} className="hover:bg-gray-50">
+                  <tr key={bank.id} className="hover:bg-gray-50">
                     <td className="px-4 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{bank.Bank_Code}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 ">{bank.Bank_Name}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{bank.Commission_Account_No}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{bank.Default_Branch_Code}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">
-                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[bank.Status]}`}>
-                        {bank.Status}
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.bankCode}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{bank.bankName}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.commissionAccountNumber}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.defaultBranchCode}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-center">
+                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[bank.status]}`}>
+                        {bank.status}
                       </span>
                     </td>
-                    <td className="px-4 py-2 border-b border-gray-200">{bank.Swift_Code}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{bank.Payment_Processor}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{yesNo(bank.Account_Payment_Enable)}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{yesNo(bank.Mobile_Payment_Enable)}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{bank.Account_Validation_URL}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{bank.Account_Validation_User}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{bank.Account_Validation_Password}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-10 w-[160px] min-w-[160px] bg-white">
-                        <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
-                      </td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.swiftCode}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.paymentProcessor}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-center">{yesNo(bank.accountPaymentEnabled)}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-center">{yesNo(bank.mobilePaymentEnabled)}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{bank.accountValidationUrl}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationUsername}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationPassword}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-10 w-[160px] min-w-[160px] bg-white  overflow-visible">
+                      <div className="flex items-center justify-center relative overflow-visible">
+                        <button
+                          onClick={() => toggleMenu(bank.bankCode)}
+                          className="p-2 hover:bg-gray-100 rounded-full"
+                        >
+                          <i className="pi pi-ellipsis-v text-gray-800"></i>
+                        </button>
+
+                        {/* Show eye icon only when active */}
+                        {openMenuCode === bank.bankCode && (
+                          <div className="absolute top-full mt-1 right-0 w-[140px] bg-white border border-gray-200 rounded-md shadow-lg z-50">
+                            <a
+                              href={`/banks/${bank.bankCode}`}
+                              className="block px-4 py-2 text-sm text-gray-700 bg-amber-400 hover:bg-gray-100"
+                            >
+                              View Details
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+
                   </tr>
                 ))}
               </tbody>

@@ -5,6 +5,7 @@ import Members from "./pages/Members";
 // import Reports from "./pages/Reports";
 import AccountValidation from "./pages/AccountValidation";
 import BankDetail from "./pages/BankDetail";
+import BankViewDetail from "./pages/BankViewDetail";
 import NRBReport from "./pages/NRBReport";
 import Settlement from "./pages/Settlement";
 import TransactionDetail from "./pages/TransactionDetail";
@@ -17,8 +18,12 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/reports/transaction" element={<TransactionReport />} />
-          <Route path="/transaction/:id" element={<TransactionDetail />} />
+          <Route
+            path="/reports/transaction/details"
+            element={<TransactionDetail />}
+          />
           <Route path="/config/bank-detail" element={<BankDetail />} />
+          <Route path="/banks/:bankCode" element={<BankViewDetail />} />
           <Route path="/reports/nrb" element={<NRBReport />} />
           <Route path="/reports/validation" element={<AccountValidation />} />
           <Route path="/members" element={<Members />} />
