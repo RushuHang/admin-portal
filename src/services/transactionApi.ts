@@ -1,26 +1,36 @@
-
 import api from "../lib/api";
 import type { TransactionResponse } from "../types/transaction";
+import type { TransactionFilter } from "../types/transactionFilter";
+import { toTxnQuery } from "../types/transactionFilter";
 
-
-export async function getTransactionsResponse(
-  page: number,
-  pageSize: number,
-  // categoryCode?: string
+export async function getTransactionsFilter(
+  page?: number,
+  pageSize?: number,
+  filters: TransactionFilter = {}
 ): Promise<TransactionResponse> {
-  const url = `/transaction?page=${page}&pageSize=${pageSize}`;
-  // const body = categoryCode ? { categoryCode } : {};s
-  const body = {};
-  const res = await api.post<TransactionResponse>(url, body);
-  return res.data; 
+  const query = toTxnQuery(filters);
+
+  const params =
+    page !== undefined || pageSize !== undefined || Object.keys(query).length > 0
+      ? {
+          ...(page !== undefined && { page }),      
+          ...(pageSize !== undefined && { pageSize }), 
+          ...query,
+        }
+      : undefined;
+
+  const res = await api.post<TransactionResponse>("/transaction/filter", { params });
+  return res.data;
 }
 
+export async function getTransactionById(id:number): Promise<TransactionResponse> {
+  const res = await api.get<TransactionResponse>(`/transaction/${id}`);
+  return res.data;
+}
 
-// export async function getTransactionsOnly(
-//   page: number,
-//   pageSize: number,
-//   categoryCode?: string
-// ): Promise<{ rows: TransactionResponse["data"]; total: number }> {
-//   const env = await getTransactionsResponse(page, pageSize, categoryCode);
-//   return { rows: env.data, total: env.total ?? env.data.length };
-// }
+export async function getTransactions(
+): Promise<TransactionResponse> {
+
+  const res = await api.get<TransactionResponse>("/transaction");
+  return res.data;
+}

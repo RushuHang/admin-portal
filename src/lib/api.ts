@@ -18,6 +18,17 @@ api.interceptors.request.use(
     if (import.meta.env?.DEV) {
       console.log( config.method?.toUpperCase(), config.baseURL , config.url);
     }
+
+    if(config.params){
+      console.log("Params:", config.params);
+    }
+    if(config.data){
+      try{
+        console.log("  Data:", JSON.parse(JSON.stringify(config.data)))
+      }catch{
+        console.log("  Data:", config.data)
+      }
+    }
     return config;
   },
   (error: AxiosError) => {

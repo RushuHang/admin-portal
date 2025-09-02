@@ -1,8 +1,10 @@
+// TransactionReport.tsx (top)
 import { useEffect, useState } from "react";
 import Pagination from "../components/Pagination";
-import { getTransactionsResponse } from "../services/transactionApi";
+import { getTransactionsFilter } from "../services/transactionApi";
 import type { Transaction } from "../types/transaction";
-import FIlterPanel from "../components/FilterPanel";
+import FilterPanel from "../components/FIlterPanel";
+import type { TransactionFilter } from "../types/transactionFilter";
 
 const formatNPR = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -21,8 +23,7 @@ export default function TransactionReport() {
   const [rows, setRows] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [page] = useState(1);
-  const [pageSize] = useState(10);
+  const [filters, setFilters] = useState<TransactionFilter>({});
 
   useEffect(() => {
     let mounted = true;
@@ -31,7 +32,8 @@ export default function TransactionReport() {
         setLoading(true);
         setError(null);
 
-        const res = await getTransactionsResponse(page, pageSize);
+        const res = await getTransactionsFilter(undefined, undefined, filters);
+
         if (!mounted) return;
         setRows(res.data);
       } catch (e: any) {
@@ -45,7 +47,7 @@ export default function TransactionReport() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [filters]);
 
   return (
     <div className="p-6">
@@ -70,7 +72,19 @@ export default function TransactionReport() {
         </button>
       </div>
 
-      {active && <FIlterPanel />}
+      {active && (
+        <FilterPanel
+          initial={filters}
+          onApply={(f) => {
+            setFilters(f);
+            // if your Pagination is server-side, also reset page here
+          }}
+          onClear={() => {
+            setFilters({});
+            // reset page if server-side pagination
+          }}
+        />
+      )}
 
       {loading && (
         <div className="mt-6 text-sm text-gray-600">Loading transactions…</div>
