@@ -1,32 +1,31 @@
-import axios, { AxiosError, } from "axios";
-import type {AxiosResponse, InternalAxiosRequestConfig } from "axios";
-
+import axios from "axios";
+import type { AxiosError } from "axios";
+import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "http://10.0.22.5:8080/api/v1/smartpay",
   headers: { "Content-Type": "application/json" },
- 
+
   auth: {
     username: import.meta.env.VITE_API_USER ?? "user",
     password: import.meta.env.VITE_API_PASS ?? "test",
   },
 });
 
-
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     if (import.meta.env?.DEV) {
-      console.log( config.method?.toUpperCase(), config.baseURL , config.url);
+      console.log(config.method?.toUpperCase(), config.baseURL, config.url);
     }
 
-    if(config.params){
+    if (config.params) {
       console.log("Params:", config.params);
     }
-    if(config.data){
-      try{
-        console.log("  Data:", JSON.parse(JSON.stringify(config.data)))
-      }catch{
-        console.log("  Data:", config.data)
+    if (config.data) {
+      try {
+        console.log("  Data:", JSON.parse(JSON.stringify(config.data)));
+      } catch {
+        console.log("  Data:", config.data);
       }
     }
     return config;
@@ -37,16 +36,14 @@ api.interceptors.request.use(
   }
 );
 
-
 api.interceptors.response.use(
-  <T>(response: AxiosResponse<T>) => {
+  (response: AxiosResponse) => {
     if (import.meta.env?.DEV) {
       console.log("Sucess", response.status, response.config.url);
     }
     return response;
   },
   (error: AxiosError) => {
-   
     const payload = (error.response?.data as any) ?? error.message;
     console.error(" API Error:", payload);
     return Promise.reject(error);

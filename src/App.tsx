@@ -17,8 +17,8 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/reports/transaction" element={<TransactionReport />} />
-          <Route path="/reports/transaction/details" element={<TransactionDetail />} />
-          <Route path="/config/bank-detail" element={<BankDetail/>}/>
+          <Route path="/transaction/:id" element={<TransactionDetail />} />
+          <Route path="/config/bank-detail" element={<BankDetail />} />
           <Route path="/reports/nrb" element={<NRBReport />} />
           <Route path="/reports/validation" element={<AccountValidation />} />
           <Route path="/members" element={<Members />} />

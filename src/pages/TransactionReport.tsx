@@ -1,9 +1,16 @@
+// pages/TransactionReport.tsx
 import { useEffect, useState } from "react";
 import Pagination from "../components/Pagination";
-import { getTransactions } from "../services/transactionApi";
+import {
+  getTransactions,
+  getTransactionsFilter,
+} from "../services/transactionApi";
 import type { Transaction } from "../types/transaction";
+import type { TransactionFilter } from "../types/transactionFilter";
 import Filter from "../components/Filter";
-import { getTransactionById } from "../services/transactionApi";
+import { OverlayPanel } from "primereact/overlaypanel"; //for view detail
+import { useRef } from "react"; //for view detail
+import { NavLink } from "react-router-dom";
 
 const formatNPR = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -18,40 +25,56 @@ const statusClasses: Record<string, string> = {
 };
 
 export default function TransactionReport() {
+  const op = useRef<OverlayPanel>(null); //for view detail
   const [active, setActive] = useState(false);
   const [rows, setRows] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const res = await getTransactions();
-        if (!mounted) return;
-        setRows(res.data);
-      } catch (e: any) {
-        if (!mounted) return;
-        setError(e?.message ?? "Failed to load transactions");
-        setRows([]);
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  // load all
+  const loadAll = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await getTransactions();
+      setRows(res.data);
+    } catch (e: any) {
+      setError(e?.message ?? "Failed to load transactions");
+      setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     (async () => {
-      const txn = await getTransactionById(2);
-      console.log("Transaction by ID:", txn);
+      await loadAll();
     })();
+    return () => {};
   }, []);
+
+  // apply filters
+  const handleApply = async (filters: TransactionFilter) => {
+    try {
+      setLoading(true);
+      setError(null);
+      // Pass undefined to page/pageSize → server returns all filtered results
+      // If you want server paging, pass (page, pageSize) instead.
+      const res = await getTransactionsFilter(undefined, undefined, filters);
+      setRows(res.data);
+      setActive(false); // hide filter after apply (optional)
+    } catch (e: any) {
+      setError(e?.message ?? "Failed to filter transactions");
+      setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // clear → reset form AND reload all
+  const handleClear = async () => {
+    await loadAll();
+  };
 
   return (
     <div className="p-6">
@@ -76,7 +99,7 @@ export default function TransactionReport() {
         </button>
       </div>
 
-      {active && <Filter />}
+      {active && <Filter onApply={handleApply} onClear={handleClear} />}
 
       {loading && (
         <div className="mt-6 text-sm text-gray-600">Loading transactions…</div>
@@ -164,7 +187,7 @@ export default function TransactionReport() {
                         <td className="px-4 py-2 border-b border-gray-200 text-center">
                           {sn}
                         </td>
-                        <td className="px-4 py-2 border-b border-gray-200">
+                        <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap">
                           {new Date(row.transactionDate).toLocaleString()}
                         </td>
                         <td className="px-4 py-2 border-b border-gray-200">
@@ -227,8 +250,32 @@ export default function TransactionReport() {
                         <td className="px-4 py-2 border-b border-gray-200">
                           {row.paymentInstrumentType}
                         </td>
-                        <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-10 w-[160px] min-w-[160px] bg-white">
-                          <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
+                        <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-20 w-[160px] min-w-[160px] bg-white">
+                          <button
+                            aria-label="More options"
+                            onClick={(e) => op.current?.toggle(e)}
+                            className="p-1 hover:bg-gray-100 rounded"
+                          >
+                            <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
+                          </button>
+
+                          <OverlayPanel
+                            ref={op}
+                            showCloseIcon={false}
+                            dismissable
+                            className="p-0"
+                          >
+                            <NavLink
+                              to={`/transaction/${row.transactionId}`}
+                              onClick={() => {
+                                op.current?.hide();
+                                // openSidebar();
+                              }}
+                              className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                              View Detail
+                            </NavLink>
+                          </OverlayPanel>
                         </td>
                       </tr>
                     );
