@@ -1,3 +1,3 @@
-export default function FIlterPanel() {
+export default function FilterPanel() {
   return <div>FIlterPanel</div>;
 }
