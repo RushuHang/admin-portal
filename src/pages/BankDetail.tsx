@@ -1,6 +1,7 @@
 import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
+import BankFilter from "../components/BankFilter";
 import Pagination from "../components/Pagination";
 import { getBanks } from "../services/bankApi";
 import type { Bank } from "../types/bank";
@@ -15,6 +16,7 @@ export default function BankDetail() {
   const [banks, setBanks] = useState<Bank[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedBankCode, setSelectedBankCode] = useState<string | null>(null);
+  const [active, setActive] = useState(false);
   // const [openMenuCode, setOpenMenuCode] = useState<string | null>(null);
 
   // const toggleMenu = (code: string) => {
@@ -43,6 +45,37 @@ export default function BankDetail() {
 
   return (
     <div className="p-6">
+      <div className="flex justify-end gap-3 items-center">
+        <span className="text-gray-700 font-sans font-semibold text-lg tracking-wide">
+          Filter
+        </span>
+        <button
+          type="button"
+          aria-label={active ? "Deactivate filter" : "Activate filter"}
+          onClick={() => setActive(!active)}
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
+            active ? "bg-blue-600" : "bg-gray-300"
+          }`}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
+              active ? "translate-x-6" : "translate-x-1"
+            }`}
+          />
+        </button>
+      </div>
+      {active && <BankFilter onApply={(filters) => {
+        console.log("Applied filters:", filters);
+      }}
+        onClear={() => {
+          console.log("Filters cleared");
+        }} />}
+      {/* <BankFilter onApply={(filters) => {
+        console.log("Applied filters:", filters);
+      }}
+        onClear={() => {
+          console.log("Filters cleared");
+        }} /> */}
       <Pagination data={banks} initialPageSize={5}>
         {(pagedBanks, startIdx) => (
           <div className="relative mt-5 max-h-[400px] overflow-y-auto">
