@@ -23,6 +23,10 @@ export default function BankViewDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // const [showAccounts, setShowAccounts] = useState(false);
+  // const [showNarrations, setShowNarrations] = useState(false);
+   const [activeSection, setActiveSection] = useState<"accounts" | "narrations" | null>(null);
+
   useEffect(() => {
     async function fetchBank() {
       if (!bankCode) {
@@ -234,33 +238,36 @@ export default function BankViewDetail() {
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Bank Accounts Summary */}
-              <div className="p-4 rounded-lg border-2 border-blue-200 bg-blue-50">
-                <div className="flex items-center">
-                  <div>
-                    <h4 className="font-medium text-gray-900">Bank Accounts</h4>
-                    <p className="text-sm text-gray-600">
-                      {bank.accounts && bank.accounts.length > 0
-                        ? `${bank.accounts.length} account(s) configured`
-                        : "No accounts available"}
-                    </p>
-                  </div>
+              <div
+                onClick={() =>
+                  setActiveSection(activeSection === "accounts" ? null : "accounts")
+                }
+                className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
+              >
+                <div>
+                  <h4 className="font-medium text-gray-900">Bank Accounts</h4>
+                  <p className="text-sm text-gray-600">
+                    {bank.accounts && bank.accounts.length > 0
+                      ? `${bank.accounts.length} account(s) configured`
+                      : "No accounts available"}
+                  </p>
                 </div>
               </div>
 
               {/* Narrations Summary */}
-              <div className="p-4 rounded-lg border-2 border-purple-200 bg-purple-50">
-                <div className="flex items-center">
-                  <i className="pi pi-file-text text-purple-600 text-xl mr-3"></i>
-                  <div>
-                    <h4 className="font-medium text-gray-900">
-                      Transaction Narrations
-                    </h4>
-                    <p className="text-sm text-gray-600">
-                      {bank.narrations && bank.narrations.length > 0
-                        ? `${bank.narrations.length} template(s) available`
-                        : "No narrations configured"}
-                    </p>
-                  </div>
+              <div
+                onClick={() =>
+                  setActiveSection(activeSection === "narrations" ? null : "narrations")
+                }
+                className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
+              >
+                <div>
+                  <h4 className="font-medium text-gray-900">Transaction Narrations</h4>
+                  <p className="text-sm text-gray-600">
+                    {bank.narrations && bank.narrations.length > 0
+                      ? `${bank.narrations.length} narration(s) configured`
+                      : "No narrations available"}
+                  </p>
                 </div>
               </div>
             </div>
@@ -268,12 +275,11 @@ export default function BankViewDetail() {
         </div>
 
         {/* Bank Accounts List */}
-        {bank.accounts && bank.accounts.length > 0 && (
+         {activeSection === "accounts" && bank.accounts && bank.accounts.length > 0 && (
           <BankAccounts accounts={bank.accounts} />
         )}
-
         {/* Narrations List */}
-        {bank.narrations && bank.narrations.length > 0 && (
+        {activeSection === "narrations" && bank.narrations && bank.narrations.length > 0 && (
           <BankNarration narrations={bank.narrations} />
         )}
       </div>
