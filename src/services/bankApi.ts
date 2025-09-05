@@ -1,8 +1,14 @@
 import api from "../lib/api";
 import type { ApiEnvelope, Bank, BankAccount, BankNarration, BankResponse } from "../types/bank";
+import type { FilterBank } from "../types/FilterBank";
 
 export async function getBanks(): Promise<BankResponse> {
   const res = await api.get<BankResponse>("/bank");
+  return res.data;
+}
+
+export async function filterBanks(filters: FilterBank): Promise<BankResponse> {
+  const res = await api.post<BankResponse>("/bank/filter", filters);
   return res.data;
 }
 

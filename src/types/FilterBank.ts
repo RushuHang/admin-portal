@@ -1,4 +1,6 @@
 export interface FilterBank {
+  fromDate?: string;
+  toDate?: string;
   id?: number;
   bankCode?: string;
   bankName?: string;
@@ -10,6 +12,6 @@ export interface FilterBank {
   accountValidationUrl?: string;
   accountValidationUsername?: string;
   paymentProcessor?: string;
-  accountPaymentEnabled?: boolean;
-  mobilePaymentEnabled?: boolean;
+  accountPaymentEnabled?: boolean | string;
+  mobilePaymentEnabled?: boolean | string;
 }
