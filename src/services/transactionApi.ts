@@ -1,32 +1,30 @@
 import api from "../lib/api";
-import type { TransactionResponse } from "../types/transaction";
-import type { TransactionFilter } from "../types/transactionFilter";
-import { toTxnQuery } from "../types/transactionFilter";
-
+import type { FilterTransaction } from "../types/FilterTransaction";
+import { toTxnQuery } from "../types/FilterTransaction";
+import type { Transaction, TransactionResponse } from "../types/transaction";
 
 export async function getTransactionsFilter(
-  page?: number,
-  pageSize?: number,
-  filters: TransactionFilter = {}
-): Promise<TransactionResponse> {
-  const payload = {
-    ...(page !== undefined && { page }),
-    ...(pageSize !== undefined && { pageSize }),
-    ...toTxnQuery(filters), 
-  };
+  filters: FilterTransaction = {}
+): Promise<Transaction[]> {
+  const payload = toTxnQuery(filters);
+  console.log("Sending filters:", payload);
 
-  const res = await api.post<TransactionResponse>("/transaction/filter", payload);
-  return res.data;
+  try {
+    const res = await api.post<TransactionResponse>("/transaction/filter", payload);
+    console.log("✅ Filter Response:", res.data);
+    return res.data.data;
+  } catch (err: any) {
+    console.error(" API Error (filter):", err.response?.data || err.message);
+    throw err;
+  }
 }
-export async function getTransactionById(id:number): Promise<TransactionResponse> {
+
+export async function getTransactionById(id: number): Promise<Transaction[]> {
   const res = await api.get<TransactionResponse>(`/transaction/${id}`);
-  return res.data;
+  return res.data.data;
 }
 
-
-export async function getTransactions(
-): Promise<TransactionResponse> {
-
+export async function getTransactions(): Promise<Transaction[]> {
   const res = await api.get<TransactionResponse>("/transaction");
-  return res.data;
+  return res.data.data;
 }

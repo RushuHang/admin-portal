@@ -1,23 +1,17 @@
-import type {PaymentStatus} from './transaction'
-
-
-export type TransactionFilter = {
-  // Dates (yyyy-mm-dd or ISO)
+export type FilterTransaction = {
   fromDate?: string;
   toDate?: string;
-
-  // Exact matches
-  transactionId?: number;             
+  transactionId?: number;
   clientRequestUniqueId?: string;
   categoryName?: string;
   categoryCode?: string;
   currency?: string;
-  paymentStatus?: PaymentStatus;
+  paymentStatus?: "SUCCESS" | "PENDING" | "FAILED" | string;
   customerRemarks?: string;
   debtorBankId?: number;
-  debitBankAccountNumber?: string;     
+  debitBankAccountNumber?: string;
   creditorBankId?: number;
-  creditBankAccountNumber?: string;   
+  creditBankAccountNumber?: string;
   memberName?: string;
   memberCode?: string;
   paymentProcessor?: string;
@@ -34,16 +28,13 @@ export type TransactionFilter = {
   maxAmount?: number;
   minFee?: number;
   maxFee?: number;
-
-  // Free text
-  q?: string;
 };
 
 
 export function compactParams(obj: Record<string, unknown>) {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(obj)) {
-    if (v == null) continue;                    // null/undefined
+    if (v == null) continue;      
     if (typeof v === "string") {
       const t = v.trim();
       if (t === "") continue;
@@ -57,8 +48,7 @@ export function compactParams(obj: Record<string, unknown>) {
   return out;
 }
 
-
-
-export function toTxnQuery(f:TransactionFilter){
+export function toTxnQuery(f:FilterTransaction){
   return compactParams(f);
 }
+

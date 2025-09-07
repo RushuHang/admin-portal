@@ -1,20 +1,35 @@
-// components/Filter.tsx
 import { useForm } from "react-hook-form";
-import type { TransactionFilter } from "../types/transactionFilter";
+import type { FilterTransaction } from "../types/FilterTransaction";
 
 type Props = {
-  onApply: (filters: TransactionFilter) => void;
+  onApply: (filters: FilterTransaction) => void;
   onClear?: () => void;
 };
 
-export default function Filter({ onApply, onClear }: Props) {
-  const { register, handleSubmit, reset } = useForm<TransactionFilter>();
+export default function TransactionFilter({ onApply, onClear }: Props) {
+  const { register, handleSubmit, reset } = useForm<FilterTransaction>();
 
   const inputBase =
     "h-8 w-full px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 border rounded-md";
   const labelBase = "mb-1 text-sm font-medium text-gray-700";
 
-  const submit = (data: TransactionFilter) => onApply(data);
+  const submit = (data: FilterTransaction) => {
+    // Parse numeric fields and clean up the data similar to bank filters
+    const parsed: FilterTransaction = {
+      ...data,
+      transactionId: data.transactionId ? Number(data.transactionId) : undefined,
+      debtorBankId: data.debtorBankId ? Number(data.debtorBankId) : undefined,
+      creditorBankId: data.creditorBankId ? Number(data.creditorBankId) : undefined,
+      transactionAmount: data.transactionAmount ? Number(data.transactionAmount) : undefined,
+      feeAmount: data.feeAmount ? Number(data.feeAmount) : undefined,
+      // minAmount: data.minAmount ? Number(data.minAmount) : undefined,
+      // maxAmount: data.maxAmount ? Number(data.maxAmount) : undefined,
+      // minFee: data.minFee ? Number(data.minFee) : undefined,
+      // maxFee: data.maxFee ? Number(data.maxFee) : undefined,
+    };
+    onApply(parsed);
+  };
+
   const clear = () => {
     reset();
     onClear?.();
@@ -23,18 +38,15 @@ export default function Filter({ onApply, onClear }: Props) {
   return (
     <form
       onSubmit={handleSubmit(submit)}
-      className="w-full max-w-6xl rounded-xl bg-white p-6 space-y-6"
+      className="w-full max-w-7xl rounded-xl bg-white p-6 space-y-6 mt-2"
     >
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">
-          Transaction Filters
-        </h2>
+        <h2 className="text-xl font-semibold text-gray-900">Transaction Filters</h2>
       </div>
 
-      {/* All filters in one auto-fit grid (no blank gaps) */}
       <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
-        {/* Dates */}
+        {/* Date Range */}
         <div className="flex flex-col">
           <label className={labelBase}>From Date</label>
           <input type="date" {...register("fromDate")} className={inputBase} />
@@ -47,49 +59,53 @@ export default function Filter({ onApply, onClear }: Props) {
             className={inputBase + " bg-gray-50"}
           />
         </div>
+
+        {/* Transaction Details */}
+  
         <div className="flex flex-col">
-          <label className={labelBase}>Client Request Unique Id</label>
+          <label className={labelBase}>Client Request Unique ID</label>
           <input
             type="text"
             {...register("clientRequestUniqueId")}
-            className={inputBase + " bg-gray-50"}
+            className={inputBase}
           />
         </div>
 
-        {/* Accounts & Currency */}
+        {/* Category */}
         <div className="flex flex-col">
-          <label className={labelBase}>Credit Bank Account Number</label>
+          <label className={labelBase}>Category Name</label>
           <input
-            type="number"
-            {...register("creditBankAccountNumber", { valueAsNumber: true })}
+            type="text"
+            {...register("categoryName")}
             className={inputBase}
           />
         </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Debit Bank Account Number</label>
+          <label className={labelBase}>Category Code</label>
           <input
-            type="number"
-            {...register("debitBankAccountNumber", { valueAsNumber: true })}
+            type="text"
+            {...register("categoryCode")}
             className={inputBase}
           />
         </div>
+
+        {/* Currency & Status */}
         <div className="flex flex-col">
           <label className={labelBase}>Currency</label>
           <input
             type="text"
             placeholder="NPR"
             {...register("currency")}
-            className={inputBase + " bg-gray-50"}
+            className={inputBase}
           />
         </div>
-
-        {/* Amounts & Status */}
+        {/* Amount Fields */}
         <div className="flex flex-col">
           <label className={labelBase}>Transaction Amount</label>
           <input
             type="number"
             step="0.01"
-            {...register("transactionAmount", { valueAsNumber: true })}
+            {...register("transactionAmount")}
             className={inputBase}
           />
         </div>
@@ -98,7 +114,7 @@ export default function Filter({ onApply, onClear }: Props) {
           <input
             type="number"
             step="0.01"
-            {...register("feeAmount", { valueAsNumber: true })}
+            {...register("feeAmount")}
             className={inputBase}
           />
         </div>
@@ -106,55 +122,53 @@ export default function Filter({ onApply, onClear }: Props) {
           <label className={labelBase}>Payment Status</label>
           <select {...register("paymentStatus")} className={inputBase}>
             <option value="">-- Select --</option>
-            <option value="PENDING">PENDING</option>
             <option value="SUCCESS">SUCCESS</option>
+            <option value="PENDING">PENDING</option>
             <option value="FAILED">FAILED</option>
           </select>
         </div>
 
-        {/* Payer & Instrument */}
+        {/* Bank Information */}
         <div className="flex flex-col">
-          <label className={labelBase}>Payer Mobile Number</label>
-          <input
-            type="text"
-            {...register("payerMobileNumber")}
-            className={inputBase + " bg-gray-50"}
-          />
-        </div>
-        <div className="flex flex-col">
-          <label className={labelBase}>Payment Instrument Type</label>
-          <input
-            type="text"
-            {...register("paymentInstrumentType")}
-            className={inputBase + " bg-gray-50"}
-          />
-        </div>
-
-        {/* Bank IDs */}
-        <div className="flex flex-col">
-          <label className={labelBase}>Creditor Bank Id</label>
+          <label className={labelBase}>Debtor Bank ID</label>
           <input
             type="number"
-            {...register("creditorBankId", { valueAsNumber: true })}
+            {...register("debtorBankId")}
             className={inputBase}
           />
         </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Debtor Bank Id</label>
+          <label className={labelBase}>Debit Bank Account Number</label>
+          <input
+            type="text"
+            {...register("debitBankAccountNumber")}
+            className={inputBase}
+          />
+        </div>
+        <div className="flex flex-col">
+          <label className={labelBase}>Creditor Bank ID</label>
           <input
             type="number"
-            {...register("debtorBankId", { valueAsNumber: true })}
+            {...register("creditorBankId")}
+            className={inputBase}
+          />
+        </div>
+        <div className="flex flex-col">
+          <label className={labelBase}>Credit Bank Account Number</label>
+          <input
+            type="text"
+            {...register("creditBankAccountNumber")}
             className={inputBase}
           />
         </div>
 
-        {/* Member & Category */}
+        {/* Member Information */}
         <div className="flex flex-col">
           <label className={labelBase}>Member Name</label>
           <input
             type="text"
             {...register("memberName")}
-            className={inputBase + " bg-gray-50"}
+            className={inputBase}
           />
         </div>
         <div className="flex flex-col">
@@ -162,29 +176,40 @@ export default function Filter({ onApply, onClear }: Props) {
           <input
             type="text"
             {...register("memberCode")}
-            className={inputBase + " bg-gray-50"}
+            className={inputBase}
+          />
+        </div>
+
+        {/* Payment Information */}
+        <div className="flex flex-col">
+          <label className={labelBase}>Payment Processor</label>
+          <input
+            type="text"
+            {...register("paymentProcessor")}
+            className={inputBase}
           />
         </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Category Name</label>
+          <label className={labelBase}>Payer Mobile Number</label>
           <input
             type="text"
-            {...register("categoryName")}
-            className={inputBase + " bg-gray-50"}
+            {...register("payerMobileNumber")}
+            className={inputBase}
           />
         </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Category Code</label>
+          <label className={labelBase}>Payment Instrument Type</label>
           <input
             type="text"
-            {...register("categoryCode")}
-            className={inputBase + " bg-gray-50"}
+            {...register("paymentInstrumentType")}
+            className={inputBase}
           />
         </div>
+       
       </div>
 
-      {/* Footer buttons (bottom) */}
-      <div className="flex items-center justify-end gap-3 pt-2">
+      {/* Footer buttons */}
+      <div className="flex items-center justify-end gap-3 ">
         <button
           type="button"
           onClick={clear}
@@ -194,7 +219,7 @@ export default function Filter({ onApply, onClear }: Props) {
         </button>
         <button
           type="submit"
-          className="h-10 rounded-md bg-blue-600 px-5 text-sm font-medium text-white hover:bg-blue-700"
+          className="h-10 rounded-md bg-primary-blue px-5 text-sm font-medium text-white hover:bg-secondary"
         >
           Apply Filters
         </button>

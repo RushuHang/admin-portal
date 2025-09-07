@@ -3,8 +3,8 @@ import LayoutWrapper from "./layout/LayoutWrapper";
 import BankDetail from "./pages/BankDetail";
 import BankViewDetail from "./pages/BankViewDetail";
 import Home from "./pages/Home";
-import TransactionDetail from "./pages/TransactionDetail";
 import TransactionReport from "./pages/TransactionReport";
+import TransactionViewDetail from "./pages/TransactionViewDetail";
 
 function App() {
   return (
@@ -13,10 +13,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/reports/transaction" element={<TransactionReport />} />
-          <Route
-            path="/reports/transaction/details"
-            element={<TransactionDetail />}
-          />
+          <Route path="/transactions/:transactionId" element={<TransactionViewDetail />} />
           <Route path="/config/bank-detail" element={<BankDetail />} />
           <Route path="/banks/:bankCode" element={<BankViewDetail />} />
         </Routes>
