@@ -30,30 +30,27 @@ export default function TransactionViewDetail() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchTransaction() {
-      if (!transactionId) {
-        setError("Transaction ID not provided");
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const res = await getTransactionById(Number(transactionId));
-        if (res.data) {
-          setTransaction(res.data);
-        } else {
-          setError("Transaction not found");
-        }
-      } catch (err) {
-        console.error("Failed to fetch transaction:", err);
-        setError("Failed to load transaction details");
-      } finally {
-        setLoading(false);
-      }
+  async function fetchTransaction() {
+    if (!transactionId) {
+      setError("Transaction ID not provided");
+      setLoading(false);
+      return;
     }
 
-    fetchTransaction();
-  }, [transactionId]);
+    try {
+      const data = await getTransactionById(Number(transactionId));
+      setTransaction(data); // directly set
+    } catch (err) {
+      console.error("Failed to fetch transaction:", err);
+      setError("Failed to load transaction details");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchTransaction();
+}, [transactionId]);
+
 
   if (loading) {
     return <div className="p-6">Loading...</div>;
