@@ -110,7 +110,7 @@ export default function TransactionReport() {
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Client Request Unique Id</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Category Name</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Category Code</th>
-                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Currency</th>
+                  {/* <th className="px-4 py-2 bg-gray-200 sticky top-0">Currency</th> */}
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Transaction Amount</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Fee Amount</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Payment Status</th>
@@ -139,8 +139,11 @@ export default function TransactionReport() {
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.clientRequestUniqueId}</td>
                     <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{transaction.categoryName ?? "-"}</td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.categoryCode ?? "-"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.currency}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-right">{formatNPR(transaction.transactionAmount)}</td>
+                    {/* <td className="px-4 py-2 border-b border-gray-200 text-left"></td> */}
+                    <td className="px-4 py-2 border-b border-gray-200 text-right">
+                      <span>{transaction.currency}</span>
+                      <span className="p-1.5">{formatNPR(transaction.transactionAmount)}</span>
+                    </td>
                     <td className="px-4 py-2 border-b border-gray-200 text-right">
                       {transaction.feeAmount == null ? "—" : formatNPR(transaction.feeAmount)}
                     </td>

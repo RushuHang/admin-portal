@@ -190,7 +190,7 @@ export default function Sidebar() {
     <aside
       className={`${
         collapsed ? "w-16" : "w-64"
-      } sticky top-0 bg-primary-white border-r border-gray-200 p-3 select-none flex flex-col transition-all duration-300`}
+      }  bg-primary-white border-r border-gray-200 p-3 select-none flex flex-col transition-all duration-300`}
     >
       {/* Header with collapse button */}
       <div

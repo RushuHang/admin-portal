@@ -13,29 +13,63 @@ export interface Transaction {
   transactionId: number;
   transactionDate: string;
   clientRequestUniqueId: string;
-
   creditBankAccountNumber: string;
   debitBankAccountNumber: string;
-
   currency: string;
   transactionAmount: number;
   feeAmount: number | null;
-
   customerRemarks: string | null;
   paymentStatus: PaymentStatus;
-
   sessionId: string | null;
   paymentProcessor: string | null;
   payerMobileNumber: string | null;
   paymentInstrumentType: string | null;
-
   creditorBankId: number;
   debtorBankId: number;
-
   memberName: string | null;
   memberCode: string | null;
   categoryName: string | null;
   categoryCode: string | null;
+  journal?: Journal[];
+  narration?: Narration[];
+  properties?: Property[];
+}
+
+export interface Narration {
+  id: number;
+  transactionEntryId: number;
+  feeNarration: string | null;
+  fundFlow: string;
+  narrationOne: string | null;
+  narrationTwo: string | null;
+  narrationThree: string | null;
+  narrationFour: string | null;
+  status: string;
+}
+
+export interface Property {
+  id: number;
+  transactionEntryId: number;
+  propertyType: string;
+  transactionKey: string;
+  transactionValue: string;
+  status: string;
+}
+
+export interface Journal {
+  id: number;
+  transactionEntryId: number;
+  accountId:number | null;
+  accountName:string | null;
+  bankCode: string;
+  branchCode: string;
+  entryType: string;
+  fundFlow: string | null;
+  isoTxnId: string;
+  narrationOne: string | null;
+  narrationTwo: string | null;
+  narrationThree: string | null;
+  status: string;
 }
 
 

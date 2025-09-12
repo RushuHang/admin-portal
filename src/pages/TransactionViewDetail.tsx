@@ -3,6 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { InfoCard, InfoRow } from "../components/Info";
 import { getTransactionById } from "../services/transactionApi";
 import type { Transaction } from "../types/transaction";
+import TransactionJournal from "./TransactionJournal";
+import TransactionNarration from "./TransactionNarration";
+import TransactionProperties from "./TransactionProperties";
 
 const statusClasses: Record<string, string> = {
   SUCCESS: "bg-green-100 text-green-700 border-green-200",
@@ -28,29 +31,29 @@ export default function TransactionViewDetail() {
   const [transaction, setTransaction] = useState<Transaction | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
 
   useEffect(() => {
-  async function fetchTransaction() {
-    if (!transactionId) {
-      setError("Transaction ID not provided");
-      setLoading(false);
-      return;
+    async function fetchTransaction() {
+      if (!transactionId) {
+        setError("Transaction ID not provided");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const data = await getTransactionById(Number(transactionId));
+        setTransaction(data);
+      } catch (err) {
+        console.error("Failed to fetch transaction:", err);
+        setError("Failed to load transaction details");
+      } finally {
+        setLoading(false);
+      }
     }
 
-    try {
-      const data = await getTransactionById(Number(transactionId));
-      setTransaction(data); // directly set
-    } catch (err) {
-      console.error("Failed to fetch transaction:", err);
-      setError("Failed to load transaction details");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  fetchTransaction();
-}, [transactionId]);
-
+    fetchTransaction();
+  }, [transactionId]);
 
   if (loading) {
     return <div className="p-6">Loading...</div>;
@@ -101,16 +104,18 @@ export default function TransactionViewDetail() {
 
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Transaction #{transaction.transactionId}</h1>
+              <h1 className="text-3xl font-bold text-gray-900">
+                Transaction #{transaction.transactionId}
+              </h1>
               <div className="flex items-center mt-2">
                 <span className="text-lg text-gray-600 mr-4">
-                  Date: {new Date(transaction.transactionDate).toLocaleDateString()}
+                  Date:{" "}
+                  {new Date(transaction.transactionDate).toLocaleDateString()}
                 </span>
                 <span
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${
-                    statusClasses[transaction.paymentStatus] ||
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${statusClasses[transaction.paymentStatus] ||
                     "bg-gray-100 text-gray-700 border-gray-200"
-                  }`}
+                    }`}
                 >
                   {statusIcons[transaction.paymentStatus]}
                   <span className="ml-1">{transaction.paymentStatus}</span>
@@ -121,7 +126,7 @@ export default function TransactionViewDetail() {
         </div>
 
         {/* Info Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
           {/* Transaction Information */}
           <InfoCard
             title="Transaction Information"
@@ -129,16 +134,27 @@ export default function TransactionViewDetail() {
           >
             <div className="space-y-1">
               <InfoRow label="Transaction ID" value={transaction.transactionId} />
-              <InfoRow label="Transaction Date" value={new Date(transaction.transactionDate).toLocaleString()} />
-              <InfoRow label="Client Request Unique ID" value={transaction.clientRequestUniqueId} />
-              <InfoRow label="Currency" value={transaction.currency} />
-              <InfoRow 
-                label="Transaction Amount" 
-                value={`${formatNPR(transaction.transactionAmount)} ${transaction.currency}`} 
+              <InfoRow
+                label="Transaction Date"
+                value={new Date(transaction.transactionDate).toLocaleString()}
               />
-              <InfoRow 
-                label="Fee Amount" 
-                value={transaction.feeAmount ? `${formatNPR(transaction.feeAmount)} ${transaction.currency}` : "No fee"} 
+              <InfoRow
+                label="Client Request Unique ID"
+                value={transaction.clientRequestUniqueId}
+              />
+              <InfoRow
+                label="Transaction Amount"
+                value={`${formatNPR(transaction.transactionAmount)} ${transaction.currency
+                  }`}
+              />
+              <InfoRow
+                label="Fee Amount"
+                value={
+                  transaction.feeAmount
+                    ? `${formatNPR(transaction.feeAmount)} ${transaction.currency
+                    }`
+                    : "No fee"
+                }
               />
             </div>
           </InfoCard>
@@ -150,9 +166,15 @@ export default function TransactionViewDetail() {
           >
             <div className="space-y-1">
               <InfoRow label="Creditor Bank ID" value={transaction.creditorBankId} />
-              <InfoRow label="Credit Bank Account" value={transaction.creditBankAccountNumber} />
+              <InfoRow
+                label="Credit Bank Account"
+                value={transaction.creditBankAccountNumber}
+              />
               <InfoRow label="Debtor Bank ID" value={transaction.debtorBankId} />
-              <InfoRow label="Debit Bank Account" value={transaction.debitBankAccountNumber} />
+              <InfoRow
+                label="Debit Bank Account"
+                value={transaction.debitBankAccountNumber}
+              />
             </div>
           </InfoCard>
 
@@ -170,7 +192,7 @@ export default function TransactionViewDetail() {
           </InfoCard>
         </div>
 
-        {/* Additional Information Card */}
+        {/* Additional Information */}
         <div className="mt-6">
           <InfoCard
             title="Additional Information"
@@ -178,17 +200,112 @@ export default function TransactionViewDetail() {
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div className="space-y-1">
-                <InfoRow label="Payment Processor" value={transaction.paymentProcessor ?? "-"} />
-                <InfoRow label="Payer Mobile Number" value={transaction.payerMobileNumber ?? "-"} />
-                <InfoRow label="Payment Instrument Type" value={transaction.paymentInstrumentType ?? "-"} />
+                <InfoRow
+                  label="Payment Processor"
+                  value={transaction.paymentProcessor ?? "-"}
+                />
+                <InfoRow
+                  label="Payer Mobile Number"
+                  value={transaction.payerMobileNumber ?? "-"}
+                />
+                <InfoRow
+                  label="Payment Instrument Type"
+                  value={transaction.paymentInstrumentType ?? "-"}
+                />
               </div>
               <div className="space-y-1">
                 <InfoRow label="Session ID" value={transaction.sessionId ?? "-"} />
-                <InfoRow label="Customer Remarks" value={transaction.customerRemarks ?? "-"} />
+                <InfoRow
+                  label="Customer Remarks"
+                  value={transaction.customerRemarks ?? "-"}
+                />
               </div>
             </div>
           </InfoCard>
         </div>
+
+        {/* Summary Cards */}
+        <div className="mt-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Transaction Journal */}
+              <div
+                onClick={() =>
+                  setActiveSection(
+                    activeSection === "journal" ? null : "journal"
+                  )
+                }
+                className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
+              >
+                <h4 className="font-medium text-gray-900">Transaction Journal</h4>
+                {/* <p className="text-sm text-gray-600">
+                  {transaction.journal && transaction.journal.length > 0
+                    ? `${transaction.journal.length} entr${transaction.journal.length > 1 ? "ies" : "y"
+                    }`
+                    : "No journal entries"}
+                </p> */}
+                <p className="text-sm text-gray-600">
+                  {transaction.journal?.length ? `${transaction.journal.length} entries` : "View journal entries"}
+                </p>
+              </div>
+
+              {/* Narration */}
+              <div
+                onClick={() =>
+                  setActiveSection(
+                    activeSection === "narration" ? null : "narration"
+                  )
+                }
+                className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
+              >
+                <h4 className="font-medium text-gray-900">Narration</h4>
+                {/* <p className="text-sm text-gray-600">
+                  {transaction.narration? "Narration available" : "No narration"}
+                </p> */}
+                <p className="text-sm text-gray-600">
+  {transaction.narration && transaction.narration.length > 0
+    ? `${transaction.narration.length} entr${transaction.narration.length > 1 ? "ies" : "y"}`
+    : "No narration"}
+</p>
+                {/* <p className="text-sm text-gray-600">
+                  {transaction.journal?.length ? `${transaction.journal.length} entries` : "View journal entries"}
+                </p> */}
+              </div>
+
+              {/* Properties */}
+              <div
+                onClick={() =>
+                  setActiveSection(
+                    activeSection === "properties" ? null : "properties"
+                  )
+                }
+                className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
+              >
+                <h4 className="font-medium text-gray-900">Properties</h4>
+                <p className="text-sm text-gray-600">
+                  {transaction.properties &&
+                    Object.keys(transaction.properties).length > 0
+                    ? `${Object.keys(transaction.properties).length} propert${Object.keys(transaction.properties).length > 1
+                      ? "ies"
+                      : "y"
+                    }`
+                    : "No properties"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        {activeSection === "journal" && (
+          <TransactionJournal transactionId={transaction.transactionId} />
+        )}
+
+        {activeSection === "narration" && (
+          <TransactionNarration transactionId={transaction.transactionId} />
+        )}
+
+        {activeSection === "properties" && (
+          <TransactionProperties transactionId={transaction.transactionId} />
+        )}
       </div>
     </div>
   );

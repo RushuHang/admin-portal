@@ -72,14 +72,14 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
         </div>
 
         {/* Category */}
-        <div className="flex flex-col">
+        {/* <div className="flex flex-col">
           <label className={labelBase}>Category Name</label>
           <input
             type="text"
             {...register("categoryName")}
             className={inputBase}
           />
-        </div>
+        </div> */}
         <div className="flex flex-col">
           <label className={labelBase}>Category Code</label>
           <input
@@ -109,7 +109,7 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
             className={inputBase}
           />
         </div>
-        <div className="flex flex-col">
+        {/* <div className="flex flex-col">
           <label className={labelBase}>Fee Amount</label>
           <input
             type="number"
@@ -117,7 +117,7 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
             {...register("feeAmount")}
             className={inputBase}
           />
-        </div>
+        </div> */}
         <div className="flex flex-col">
           <label className={labelBase}>Payment Status</label>
           <select {...register("paymentStatus")} className={inputBase}>
@@ -163,14 +163,14 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
         </div>
 
         {/* Member Information */}
-        <div className="flex flex-col">
+        {/* <div className="flex flex-col">
           <label className={labelBase}>Member Name</label>
           <input
             type="text"
             {...register("memberName")}
             className={inputBase}
           />
-        </div>
+        </div> */}
         <div className="flex flex-col">
           <label className={labelBase}>Member Code</label>
           <input
