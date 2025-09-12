@@ -11,7 +11,7 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   return (
     <div className="h-screen w-screen flex flex-col ">
       <div className="flex flex-1 overflow-hidden">
-        <aside className="sticky top-0 h-screen w-64 border-r border-gray-200 bg-primary-white">
+        <aside className="sticky top-0 h-screen border-r border-gray-200 bg-primary-white">
           <Sidebar />
         </aside>
 
