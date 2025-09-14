@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { InfoCard, InfoRow } from "../components/Info";
-import { getTransactionById } from "../services/transactionApi";
+import { getJournals, getNarrations, getProperties, getTransactionById } from "../services/transactionApi";
 import type { Transaction } from "../types/transaction";
 import TransactionJournal from "./TransactionJournal";
 import TransactionNarration from "./TransactionNarration";
@@ -32,6 +32,9 @@ export default function TransactionViewDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [journalCount, setJournalCount] = useState(0);
+  const [narrationCount, setNarrationCount] = useState(0);
+  const [propertyCount, setPropertyCount] = useState(0);
 
   useEffect(() => {
     async function fetchTransaction() {
@@ -44,6 +47,15 @@ export default function TransactionViewDetail() {
       try {
         const data = await getTransactionById(Number(transactionId));
         setTransaction(data);
+          const [journals, narrations, properties] = await Promise.all([
+          getJournals(Number(transactionId)),
+          getNarrations(Number(transactionId)),
+          getProperties(Number(transactionId)),
+        ]);
+
+        setJournalCount(journals?.length ?? 0);
+        setNarrationCount(narrations?.length ?? 0);
+        setPropertyCount(properties?.length ?? 0);
       } catch (err) {
         console.error("Failed to fetch transaction:", err);
         setError("Failed to load transaction details");
@@ -113,9 +125,10 @@ export default function TransactionViewDetail() {
                   {new Date(transaction.transactionDate).toLocaleDateString()}
                 </span>
                 <span
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${statusClasses[transaction.paymentStatus] ||
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${
+                    statusClasses[transaction.paymentStatus] ||
                     "bg-gray-100 text-gray-700 border-gray-200"
-                    }`}
+                  }`}
                 >
                   {statusIcons[transaction.paymentStatus]}
                   <span className="ml-1">{transaction.paymentStatus}</span>
@@ -133,7 +146,7 @@ export default function TransactionViewDetail() {
             icon={<i className="pi pi-money-bill text-blue-600"></i>}
           >
             <div className="space-y-1">
-              <InfoRow label="Transaction ID" value={transaction.transactionId} />
+              {/* <InfoRow label="Transaction ID" value={transaction.transactionId} /> */}
               <InfoRow
                 label="Transaction Date"
                 value={new Date(transaction.transactionDate).toLocaleString()}
@@ -144,15 +157,13 @@ export default function TransactionViewDetail() {
               />
               <InfoRow
                 label="Transaction Amount"
-                value={`${formatNPR(transaction.transactionAmount)} ${transaction.currency
-                  }`}
+                value={`${formatNPR(transaction.transactionAmount)} ${transaction.currency}`}
               />
               <InfoRow
                 label="Fee Amount"
                 value={
                   transaction.feeAmount
-                    ? `${formatNPR(transaction.feeAmount)} ${transaction.currency
-                    }`
+                    ? `${formatNPR(transaction.feeAmount)} ${transaction.currency}`
                     : "No fee"
                 }
               />
@@ -165,12 +176,12 @@ export default function TransactionViewDetail() {
             icon={<i className="pi pi-credit-card text-blue-600"></i>}
           >
             <div className="space-y-1">
-              <InfoRow label="Creditor Bank ID" value={transaction.creditorBankId} />
+              <InfoRow label="Creditor Bank" value={`${transaction.creditorBankName} (${transaction.creditorBankCode})`} />
               <InfoRow
                 label="Credit Bank Account"
                 value={transaction.creditBankAccountNumber}
               />
-              <InfoRow label="Debtor Bank ID" value={transaction.debtorBankId} />
+              <InfoRow label="Debtor Bank" value={`${transaction.debtorBankName} ( ${transaction.debtorBankCode})`} />
               <InfoRow
                 label="Debit Bank Account"
                 value={transaction.debitBankAccountNumber}
@@ -231,78 +242,58 @@ export default function TransactionViewDetail() {
               {/* Transaction Journal */}
               <div
                 onClick={() =>
-                  setActiveSection(
-                    activeSection === "journal" ? null : "journal"
-                  )
+                  setActiveSection(activeSection === "journal" ? null : "journal")
                 }
                 className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
               >
                 <h4 className="font-medium text-gray-900">Transaction Journal</h4>
-                {/* <p className="text-sm text-gray-600">
-                  {transaction.journal && transaction.journal.length > 0
-                    ? `${transaction.journal.length} entr${transaction.journal.length > 1 ? "ies" : "y"
-                    }`
-                    : "No journal entries"}
-                </p> */}
                 <p className="text-sm text-gray-600">
-                  {transaction.journal?.length ? `${transaction.journal.length} entries` : "View journal entries"}
-                </p>
+                {journalCount > 0
+                  ? `${journalCount} journal${journalCount > 1 ? "s" : ""} configured`
+                  : "No journals"}
+              </p>
               </div>
 
               {/* Narration */}
               <div
                 onClick={() =>
-                  setActiveSection(
-                    activeSection === "narration" ? null : "narration"
-                  )
+                  setActiveSection(activeSection === "narration" ? null : "narration")
                 }
                 className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
               >
                 <h4 className="font-medium text-gray-900">Narration</h4>
-                {/* <p className="text-sm text-gray-600">
-                  {transaction.narration? "Narration available" : "No narration"}
-                </p> */}
                 <p className="text-sm text-gray-600">
-  {transaction.narration && transaction.narration.length > 0
-    ? `${transaction.narration.length} entr${transaction.narration.length > 1 ? "ies" : "y"}`
-    : "No narration"}
-</p>
-                {/* <p className="text-sm text-gray-600">
-                  {transaction.journal?.length ? `${transaction.journal.length} entries` : "View journal entries"}
-                </p> */}
+                {narrationCount > 0
+                  ? `${narrationCount} narration${narrationCount > 1 ? "s" : ""} configured`
+                  : "No narrations"}
+              </p>
               </div>
 
               {/* Properties */}
               <div
                 onClick={() =>
-                  setActiveSection(
-                    activeSection === "properties" ? null : "properties"
-                  )
+                  setActiveSection(activeSection === "properties" ? null : "properties")
                 }
                 className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
               >
                 <h4 className="font-medium text-gray-900">Properties</h4>
                 <p className="text-sm text-gray-600">
-                  {transaction.properties &&
-                    Object.keys(transaction.properties).length > 0
-                    ? `${Object.keys(transaction.properties).length} propert${Object.keys(transaction.properties).length > 1
-                      ? "ies"
-                      : "y"
-                    }`
-                    : "No properties"}
-                </p>
+                {propertyCount > 0
+                  ? `${propertyCount} propert${propertyCount > 1 ? "ies" : "y"} configured`
+                  : "No properties"}
+              </p>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Sections */}
         {activeSection === "journal" && (
           <TransactionJournal transactionId={transaction.transactionId} />
         )}
-
         {activeSection === "narration" && (
           <TransactionNarration transactionId={transaction.transactionId} />
         )}
-
         {activeSection === "properties" && (
           <TransactionProperties transactionId={transaction.transactionId} />
         )}

@@ -30,23 +30,36 @@ export async function getTransactions(): Promise<Transaction[]> {
   return res.data.data;
 }
 
+//for Journals, Narrations and Properties
+function removeFields<T, K extends keyof T>(obj: T, fields: K[]): Omit<T, K> {
+  const copy = { ...obj };
+  fields.forEach((field) => delete copy[field]);
+  return copy;
+}
+
 export async function getNarrations(transactionId: number) {
-  const res = await api.get<ApiEnvelope<Narration[]>>(
-    `/transaction/${transactionId}/narrations`
-  );
-  return res.data.data;
+  const res = await api.get<ApiEnvelope<Narration[]>>(`/transaction/${transactionId}/narrations`);
+  const narrations = res.data.data ?? [];
+  return narrations.map((item) => removeFields(item, ["id", "transactionEntryId"]));
 }
 
 export async function getProperties(transactionId: number) {
-  const res = await api.get<ApiEnvelope<Property[]>>(
-    `/transaction/${transactionId}/properties`
-  );
-  return res.data.data;
+  const res = await api.get<ApiEnvelope<Property[]>>(`/transaction/${transactionId}/properties`);
+  const properties = res.data.data ?? [];
+  return properties.map((item) => removeFields(item, ["id", "transactionEntryId"]));
 }
+export async function getJournals(
+  transactionId: number
+): Promise<Array<Omit<Journal, "id" | "transactionEntryId">>> {
+  const res = await api.get<ApiEnvelope<Journal[]>>(`/transaction/${transactionId}/journals`);
 
-export async function getJournals(transactionId: number) {
-  const res = await api.get<ApiEnvelope<Journal[]>>(
-    `/transaction/${transactionId}/journals`
+  // Ensure we always have an array
+  const journals = res.data.data ?? [];
+
+  // Remove 'id' and 'transactionEntryId'
+  const cleanedData = journals.map((item) =>
+    removeFields(item, ["id", "transactionEntryId"])
   );
-  return res.data.data;
+
+  return cleanedData;
 }

@@ -106,7 +106,7 @@ export default function BankDetail() {
           onClear={handleClearFilters}
         />
       )}
-      <Pagination data={banks} initialPageSize={5}>
+      <Pagination data={banks} initialPageSize={10}>
         {(pagedBanks, startIdx) => (
           <div className="relative mt-5 max-h-[400px] overflow-y-auto">
             <table className="min-w-full border bg-white border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">

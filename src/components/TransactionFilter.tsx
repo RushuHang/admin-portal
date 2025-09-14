@@ -22,10 +22,6 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
       creditorBankId: data.creditorBankId ? Number(data.creditorBankId) : undefined,
       transactionAmount: data.transactionAmount ? Number(data.transactionAmount) : undefined,
       feeAmount: data.feeAmount ? Number(data.feeAmount) : undefined,
-      // minAmount: data.minAmount ? Number(data.minAmount) : undefined,
-      // maxAmount: data.maxAmount ? Number(data.maxAmount) : undefined,
-      // minFee: data.minFee ? Number(data.minFee) : undefined,
-      // maxFee: data.maxFee ? Number(data.maxFee) : undefined,
     };
     onApply(parsed);
   };
@@ -109,15 +105,7 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
             className={inputBase}
           />
         </div>
-        {/* <div className="flex flex-col">
-          <label className={labelBase}>Fee Amount</label>
-          <input
-            type="number"
-            step="0.01"
-            {...register("feeAmount")}
-            className={inputBase}
-          />
-        </div> */}
+
         <div className="flex flex-col">
           <label className={labelBase}>Payment Status</label>
           <select {...register("paymentStatus")} className={inputBase}>
@@ -126,6 +114,15 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
             <option value="PENDING">PENDING</option>
             <option value="FAILED">FAILED</option>
           </select>
+        </div>
+
+        <div className="flex flex-col">
+          <label className={labelBase}>Session Id</label>
+          <input
+            type="number"
+            {...register("sessionId")}
+            className={inputBase}
+          />
         </div>
 
         {/* Bank Information */}

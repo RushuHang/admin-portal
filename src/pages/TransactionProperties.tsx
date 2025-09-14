@@ -11,7 +11,6 @@ export default function TransactionProperties({ transactionId }: { transactionId
       setLoading(true);
       try {
         const data = await getProperties(transactionId);
-        // normalize: ensure array
         setProperties(data ?? []);
       } catch (err) {
         console.error("Failed to fetch properties:", err);
@@ -23,9 +22,7 @@ export default function TransactionProperties({ transactionId }: { transactionId
     fetchData();
   }, [transactionId]);
 
-  if (loading) {
-    return <div className="p-6">Loading properties...</div>;
-  }
+  if (loading) return <div className="p-6">Loading properties...</div>;
 
   if (!properties || properties.length === 0) {
     return (
@@ -36,33 +33,43 @@ export default function TransactionProperties({ transactionId }: { transactionId
     );
   }
 
-  // dynamically extract headers from first record
-  const headers = Object.keys(properties[0] ?? {});
+  const headers = Object.keys(properties[0]) as (keyof Property)[];
 
   return (
-    <div className="mt-6 bg-white rounded-lg shadow-sm p-6">
-      <h2 className="text-xl font-semibold mb-4">
-        Transaction Properties ({properties.length})
-      </h2>
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6">
+      <div className="flex mb-4 items-center">
+        <h2 className="text-xl font-semibold text-gray-900">
+          Transaction Properties
+        </h2>
+        <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded-full">
+          {properties.length} properties
+        </span>
+      </div>
+
       <div className="overflow-x-auto">
-        <table className="w-full border border-gray-200 text-sm">
-          <thead className="bg-gray-100">
+        <table className="min-w-full border border-gray-200 rounded-lg">
+          <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-2 border-b">S.N.</th>
+              <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200">
+                S.N.
+              </th>
               {headers.map((h) => (
-                <th key={h} className="px-4 py-2 border-b capitalize">
-                  {h}
+                <th
+                  key={h as string}
+                  className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200 capitalize whitespace-nowrap"
+                >
+                  {String(h).replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {properties.map((p, idx) => (
-              <tr key={p.id ?? idx} className="hover:bg-gray-50">
-                <td className="px-4 py-2 border-b">{idx + 1}</td>
+              <tr key={p.id ?? idx} className="hover:bg-gray-50 transition">
+                <td className="px-6 py-3 text-sm text-gray-700">{idx + 1}</td>
                 {headers.map((h) => (
-                  <td key={h} className="px-4 py-2 border-b">
-                    {(p as any)[h] ?? "-"}
+                  <td key={h as string} className="px-6 py-3 text-sm text-gray-700 whitespace-nowrap">
+                    {p[h] ?? "-"}
                   </td>
                 ))}
               </tr>

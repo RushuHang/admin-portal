@@ -3,77 +3,62 @@ import { getJournals } from "../services/transactionApi";
 import type { Journal } from "../types/transaction";
 
 export default function TransactionJournal({ transactionId }: { transactionId: number }) {
-  const [journals, setJournals] = useState<Journal[] | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [journals, setJournals] = useState<Journal[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchData() {
-      setLoading(true);
-      try {
-        const data = await getJournals(transactionId);
-        // normalize: backend might return null, so force it to []
-        setJournals(data ?? []);
-      } catch (err) {
-        console.error("Failed to fetch journals:", err);
-        setJournals([]);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchData();
+    if (!transactionId) return;
+    setLoading(true);
+
+    getJournals(transactionId)
+      .then((data) => setJournals(data ?? []))
+      .catch((err) => console.error("Error fetching journals:", err))
+      .finally(() => setLoading(false));
   }, [transactionId]);
 
-  if (loading) {
-    return <div className="p-6">Loading journals...</div>;
-  }
+  if (loading) return <div className="p-6">Loading journals...</div>;
+  if (!journals.length) return null;
 
-  if (!journals || journals.length === 0) {
-    return (
-      <div className="mt-6 bg-white rounded-lg shadow-sm p-6 text-center text-gray-500">
-        <i className="pi pi-info-circle text-3xl mb-2"></i>
-        <p>No journal entries found for this transaction.</p>
-      </div>
-    );
-  }
+  // Dynamically generate headers from first record
+  const headers = Object.keys(journals[0]) as (keyof Journal)[];
 
   return (
-    <div className="mt-6 bg-white rounded-lg shadow-sm p-6">
-      <h2 className="text-xl font-semibold mb-4">
-        Transaction Journals ({journals.length})
-      </h2>
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6">
+      <div className="flex mb-4 items-center">
+        <h2 className="text-xl font-semibold text-gray-900">
+          Transaction Journals
+        </h2>
+        <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded-full">
+          {journals.length} journals
+        </span>
+      </div>
+
       <div className="overflow-x-auto">
-        <table className="w-full border border-gray-200 text-sm">
-          <thead className="bg-gray-100">
+        <table className="min-w-full border border-gray-200 rounded-lg">
+          <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-2 border-b">S.N.</th>
-              <th className="px-4 py-2 border-b">Account ID</th>
-              <th className="px-4 py-2 border-b">Account Name</th>
-              <th className="px-4 py-2 border-b">Bank Code</th>
-              <th className="px-4 py-2 border-b">Branch Code</th>
-              <th className="px-4 py-2 border-b">Entry Type</th>
-              <th className="px-4 py-2 border-b">Fund Flow</th>
-              <th className="px-4 py-2 border-b">ISO Txn ID</th>
-              <th className="px-4 py-2 border-b">Narration 1</th>
-              <th className="px-4 py-2 border-b">Narration 2</th>
-              <th className="px-4 py-2 border-b">Narration 3</th>
-              <th className="px-4 py-2 border-b">Status</th>
+              <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200">
+                S.N.
+              </th>
+              {headers.map((h) => (
+                <th
+                  key={h as string}
+                  className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200 capitalize whitespace-nowrap"
+                >
+                  {String(h).replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}
+                </th>
+              ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {journals.map((j, idx) => (
-              <tr key={j.id ?? idx} className="hover:bg-gray-50">
-                <td className="px-4 py-2 border-b">{idx + 1}</td>
-                <td className="px-4 py-2 border-b">{j.accountId ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.accountName ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.bankCode ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.branchCode ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.entryType ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.fundFlow ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.isoTxnId ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.narrationOne ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.narrationTwo ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.narrationThree ?? "-"}</td>
-                <td className="px-4 py-2 border-b">{j.status ?? "-"}</td>
+              <tr key={j.id ?? idx} className="hover:bg-gray-50 transition">
+                <td className="px-6 py-3 text-sm text-gray-700">{idx + 1}</td>
+                {headers.map((h) => (
+                  <td key={h as string} className="px-6 py-3 text-sm text-gray-700 whitespace-nowrap">
+                    {j[h] ?? "-"}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>

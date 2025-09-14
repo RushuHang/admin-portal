@@ -40,9 +40,19 @@ api.interceptors.response.use(
     }
     return response;
   },
-  (error: AxiosError) => {
-    const payload = (error.response?.data as any) ?? error.message;
-    console.error(" API Error:", payload);
+  // (error: AxiosError) => {
+  //   const payload = (error.response?.data as any) ?? error.message;
+  //   console.error(" API Error:", payload);
+  //   return Promise.reject(error);
+  // }
+  (error: AxiosError<unknown>) => {
+    let payload: unknown;
+    if (error.response?.data) {
+      payload = error.response.data;
+    } else {
+      payload = error.message;
+    }
+    console.error("API Error:", payload);
     return Promise.reject(error);
   }
 );

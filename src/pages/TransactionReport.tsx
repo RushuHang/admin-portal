@@ -114,10 +114,11 @@ export default function TransactionReport() {
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Transaction Amount</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Fee Amount</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Payment Status</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Session Id</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Customer Remarks</th>
-                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Debtor BankId</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Debtor Bank</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Debit Bank Account Number</th>
-                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Creditor Bank Id</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Creditor Bank</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Credit Bank Account Number</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Member Name</th>
                   <th className="px-4 py-2 bg-gray-200 sticky top-0">Member Code</th>
@@ -152,10 +153,17 @@ export default function TransactionReport() {
                         {transaction.paymentStatus}
                       </span>
                     </td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.sessionId}</td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.customerRemarks ?? "—"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.debtorBankId}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">
+                      <div className="whitespace-nowrap">{transaction.debtorBankName}</div>
+                      <div>({transaction.debtorBankCode})</div>
+                    </td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.debitBankAccountNumber}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.creditorBankId}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">
+                      <div className="whitespace-nowrap">{transaction.creditorBankName}</div>
+                      <div>({transaction.creditorBankCode})</div>
+                    </td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.creditBankAccountNumber}</td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.memberName ?? "—"}</td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.memberCode ?? "—"}</td>

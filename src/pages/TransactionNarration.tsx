@@ -28,10 +28,11 @@ export default function TransactionNarration({ transactionId }: { transactionId:
 
   if (!narrations || narrations.length === 0) {
     return (
-      <div className="mt-6 bg-white rounded-lg shadow-sm p-6 text-center text-gray-500">
-        <i className="pi pi-info-circle text-3xl mb-2"></i>
-        <p>No narration found for this transaction.</p>
-      </div>
+      // <div className="mt-6 bg-white rounded-lg shadow-sm p-6 text-center text-gray-500">
+      //   <i className="pi pi-info-circle text-3xl mb-2"></i>
+      //   <p>No narration found for this transaction.</p>
+      // </div>
+      null
     );
   }
 
@@ -39,29 +40,40 @@ export default function TransactionNarration({ transactionId }: { transactionId:
   const headers = Object.keys(narrations[0] ?? {});
 
   return (
-    <div className="mt-6 bg-white rounded-lg shadow-sm p-6">
-      <h2 className="text-xl font-semibold mb-4">
-        Transaction Narration ({narrations.length})
-      </h2>
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6">
+      <div className="flex mb-4 items-center">
+        <h2 className="text-xl font-semibold text-gray-900">
+          Transaction Narration
+        </h2>
+        <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded-full">
+          {narrations.length} narrations
+        </span>
+      </div>
+
       <div className="overflow-x-auto">
-        <table className="w-full border border-gray-200 text-sm">
-          <thead className="bg-gray-100">
+        <table className="min-w-full border border-gray-200 rounded-lg">
+          <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-2 border-b">S.N.</th>
+              <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200">
+                S.N.
+              </th>
               {headers.map((h) => (
-                <th key={h} className="px-4 py-2 border-b capitalize">
-                  {h}
+                <th
+                  key={h}
+                  className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200 capitalize whitespace-nowrap"
+                >
+                  {h.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {narrations.map((n, idx) => (
-              <tr key={n.id ?? idx} className="hover:bg-gray-50">
-                <td className="px-4 py-2 border-b">{idx + 1}</td>
+              <tr key={n.id ?? idx} className="hover:bg-gray-50 transition">
+                <td className="px-6 py-3 text-sm text-gray-700">{idx + 1}</td>
                 {headers.map((h) => (
-                  <td key={h} className="px-4 py-2 border-b">
-                    {(n as any)[h] ?? "-"}
+                  <td key={h} className="px-6 py-3 text-sm text-gray-700 ">
+                    {n[h as keyof Narration] ?? "-"}
                   </td>
                 ))}
               </tr>
