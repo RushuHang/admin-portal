@@ -41,7 +41,7 @@ const BankNarration: FC<{ narrations: Bank["narrations"] }> = ({ narrations }) =
               {headers.map((header) => (
                 <th
                   key={header.key}
-                  className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200"
+                  className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200 whitespace-nowrap"
                 >
                   {header.label}
                 </th>

@@ -25,7 +25,7 @@ export interface Transaction {
   payerMobileNumber: string | null;
   paymentInstrumentType: string | null;
   creditorBankName: string;
-  creditorBankCode: string;
+  creditorBankCode: string | number;
   debtorBankName: string;
   debtorBankCode: string | number;
   memberName: string | null;

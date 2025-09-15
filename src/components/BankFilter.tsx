@@ -40,18 +40,6 @@ export default function BankFilter({ onApply, onClear }: Props) {
             </div>
 
             <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
-                <div className="flex flex-col">
-                    <label className={labelBase}>From Date</label>
-                    <input type="date" {...register("fromDate")} className={inputBase} />
-                </div>
-                <div className="flex flex-col">
-                    <label className={labelBase}>To Date</label>
-                    <input
-                        type="date"
-                        {...register("toDate")}
-                        className={inputBase + " bg-gray-50"}
-                    />
-                </div>
                 {/* Bank Code */}
                 <div className="flex flex-col">
                     <label className={labelBase}>Bank Code</label>
@@ -62,26 +50,6 @@ export default function BankFilter({ onApply, onClear }: Props) {
                 <div className="flex flex-col">
                     <label className={labelBase}>Bank Name</label>
                     <input type="text" {...register("bankName")} className={inputBase} />
-                </div>
-
-                {/* Commission Account Number */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Commission Account Number</label>
-                    <input
-                        type="text"
-                        {...register("commissionAccountNumber")}
-                        className={inputBase}
-                    />
-                </div>
-
-                {/* Default Branch Code */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Default Branch Code</label>
-                    <input
-                        type="text"
-                        {...register("defaultBranchCode")}
-                        className={inputBase}
-                    />
                 </div>
 
                 {/* Status */}
@@ -98,55 +66,6 @@ export default function BankFilter({ onApply, onClear }: Props) {
                 <div className="flex flex-col">
                     <label className={labelBase}>Swift Code</label>
                     <input type="text" {...register("swiftCode")} className={inputBase} />
-                </div>
-
-                {/* Validation URL */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Account Validation URL</label>
-                    <input
-                        type="text"
-                        {...register("accountValidationUrl")}
-                        className={inputBase}
-                    />
-                </div>
-
-                {/* Validation Username */}
-                {/* <div className="flex flex-col">
-                    <label className={labelBase}>Account Validation Username</label>
-                    <input
-                        type="text"
-                        {...register("accountValidationUsername")}
-                        className={inputBase}
-                    />
-                </div> */}
-
-                {/* Payment Processor */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Payment Processor</label>
-                    <input
-                        type="text"
-                        {...register("paymentProcessor")}
-                        className={inputBase}
-                    />
-                </div>
-
-                {/* Toggles */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Account Payment Enabled</label>
-                    <select {...register("accountPaymentEnabled")} className={inputBase}>
-                        <option value="">-- Select --</option>
-                        <option value="true">Yes</option>
-                        <option value="false">No</option>
-                    </select>
-                </div>
-
-                <div className="flex flex-col">
-                    <label className={labelBase}>Mobile Payment Enabled</label>
-                    <select {...register("mobilePaymentEnabled")} className={inputBase}>
-                        <option value="">-- Select --</option>
-                        <option value="true">Yes</option>
-                        <option value="false">No</option>
-                    </select>
                 </div>
             </div>
 
