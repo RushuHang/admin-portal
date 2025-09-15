@@ -35,7 +35,7 @@ const menuItems: MenuItem[] = [
     icon: "pi pi-cog",
     children: [
       { label: "Bank Detail", url: "/config/bank-detail" },
-      { label: "Charge Profile", url: "/config/profile" },
+      { label: "Charge Profile", url: "/config/charge-profile" },
       { label: "Transaction Type", url: "/config/transaction" },
     ],
   },
