@@ -152,7 +152,7 @@ export default function Sidebar() {
                   <span
                     className={`flex-1 block py-1.5 px-2 text-sm rounded-md ${
                       isActive
-                        ? "text-primary-blue font-semibold bg-blue"
+                        ? "text-primary-blue font-semibold bg-blue border-2 border-blue-200"
                         : "text-gray-700 hover:bg-blue transition"
                     }`}
                   >
@@ -224,7 +224,7 @@ export default function Sidebar() {
                   collapsed ? "justify-center" : ""
                 } ${
                   isActive
-                    ? "bg-blue text-primary-blue font-semibold"
+                    ? "bg-blue text-primary-blue-100 font-semibold border-2 border-blue-200"
                     : "hover:bg-gray-200 text-gray-700"
                 }`}
               >

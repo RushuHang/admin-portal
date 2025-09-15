@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
+import { OverlayPanel } from "primereact/overlaypanel";
+import { useEffect, useRef, useState } from "react";
+import { NavLink } from "react-router-dom";
+import BankFilter from "../components/BankFilter";
 import Pagination from "../components/Pagination";
-import { getBanks } from "../services/bankApi";
+import { filterBanks, getBanks } from "../services/bankApi";
 import type { Bank } from "../types/bank";
+import type { FilterBank } from "../types/FilterBank";
 
 const statusClasses: Record<string, string> = {
   ACTIVE: "bg-green-100 text-green-700",
@@ -9,13 +13,11 @@ const statusClasses: Record<string, string> = {
 };
 
 export default function BankDetail() {
+  const op = useRef<OverlayPanel>(null);
   const [banks, setBanks] = useState<Bank[]>([]);
   const [loading, setLoading] = useState(true);
-  const [openMenuCode, setOpenMenuCode] = useState<string | null>(null);
-
-  const toggleMenu = (code: string) => {
-    setOpenMenuCode(openMenuCode === code ? null : code);
-  };
+  const [selectedBankCode, setSelectedBankCode] = useState<string | null>(null);
+  const [active, setActive] = useState(false);
 
   useEffect(() => {
     async function fetchBanks() {
@@ -31,6 +33,46 @@ export default function BankDetail() {
     fetchBanks();
   }, []);
 
+  const normalizeFilters = (filters: FilterBank): FilterBank => {
+    return {
+      ...filters,
+      accountPaymentEnabled:
+        filters.accountPaymentEnabled === undefined || filters.accountPaymentEnabled === ""
+          ? undefined
+          : filters.accountPaymentEnabled === "true" || filters.accountPaymentEnabled === true,
+      mobilePaymentEnabled:
+        filters.mobilePaymentEnabled === undefined || filters.mobilePaymentEnabled === ""
+          ? undefined
+          : filters.mobilePaymentEnabled === "true" || filters.mobilePaymentEnabled === true,
+    };
+  };
+
+  const handleApplyFilters = async (filters: FilterBank) => {
+    try {
+      setLoading(true);
+      const normalized = normalizeFilters(filters);
+      const res = await filterBanks(normalized);
+      setBanks(res.data);
+    } catch (err) {
+      console.error("Failed to filter banks:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClearFilters = async () => {
+    try {
+      setLoading(true);
+      const res = await getBanks();
+      setBanks(res.data);
+    } catch (err) {
+      console.error("Failed to reset banks:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
   const yesNo = (val: boolean) => (val ? "Yes" : "No");
 
   if (loading) {
@@ -39,6 +81,31 @@ export default function BankDetail() {
 
   return (
     <div className="p-6">
+      <div className="flex justify-end gap-3 items-center">
+        <span className="text-gray-700 font-sans font-semibold text-lg tracking-wide">
+          Filter
+        </span>
+        <button
+          type="button"
+          aria-label={active ? "Deactivate filter" : "Activate filter"}
+          onClick={() => setActive(!active)}
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
+            active ? "bg-blue-600" : "bg-gray-300"
+          }`}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
+              active ? "translate-x-6" : "translate-x-1"
+            }`}
+          />
+        </button>
+      </div>
+      {active && (
+        <BankFilter
+          onApply={handleApplyFilters}
+          onClear={handleClearFilters}
+        />
+      )}
       <Pagination data={banks} initialPageSize={5}>
         {(pagedBanks, startIdx) => (
           <div className="relative mt-5 max-h-[400px] overflow-y-auto">
@@ -83,29 +150,30 @@ export default function BankDetail() {
                     <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{bank.accountValidationUrl}</td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationUsername}</td>
                     <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationPassword}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-10 w-[160px] min-w-[160px] bg-white  overflow-visible">
-                      <div className="flex items-center justify-center relative overflow-visible">
-                        <button
-                          onClick={() => toggleMenu(bank.bankCode)}
-                          className="p-2 hover:bg-gray-100 rounded-full"
-                        >
-                          <i className="pi pi-ellipsis-v text-gray-800"></i>
-                        </button>
+                    <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-20 w-[160px] min-w-[160px] bg-white">
+                      <button
+                        aria-label="More options"
+                        onClick={(e) => {
+                          setSelectedBankCode(bank.bankCode);
+                          op.current?.toggle(e);
+                        }}
+                        className="p-1 hover:bg-gray-100 rounded"
+                      >
+                        <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
+                      </button>
 
-                        {/* Show eye icon only when active */}
-                        {openMenuCode === bank.bankCode && (
-                          <div className="absolute top-full mt-1 right-0 w-[140px] bg-white border border-gray-200 rounded-md shadow-lg z-50">
-                            <a
-                              href={`/banks/${bank.bankCode}`}
-                              className="block px-4 py-2 text-sm text-gray-700 bg-amber-400 hover:bg-gray-100"
-                            >
-                              View Details
-                            </a>
-                          </div>
+                      <OverlayPanel ref={op} showCloseIcon={false} dismissable className="p-0">
+                        {selectedBankCode && (
+                          <NavLink
+                            to={`/banks/${selectedBankCode}`}
+                            onClick={() => op.current?.hide()}
+                            className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                          >
+                            View Detail
+                          </NavLink>
                         )}
-                      </div>
+                      </OverlayPanel>
                     </td>
-
                   </tr>
                 ))}
               </tbody>

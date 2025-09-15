@@ -17,11 +17,11 @@ export default function Pagination<T>({
   const [page, setPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(initialPageSize);
 
-  const total = data.length;
+  const total = data?.length ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const startIdx = total === 0 ? 0 : (page - 1) * pageSize;
   const endIdx = Math.min(page * pageSize, total);
-  const pagedData = data.slice(startIdx, endIdx);
+   const pagedData = data?.slice(startIdx, endIdx) ?? [];
 
   const handlePageChange = (newPage: number) => setPage(Math.min(Math.max(1, newPage), totalPages));
   const handlePageSizeChange = (size: number) => {
