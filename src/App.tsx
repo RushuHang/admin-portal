@@ -6,7 +6,6 @@ import ChargeProfile from "./pages/ChargeProfile";
 import ChargeViewDetail from "./pages/ChargeViewDetail";
 import Home from "./pages/Home";
 import MemberList from "./pages/MemberList";
-import MemberTransactions from "./pages/MemberTransactions";
 import TransactionReport from "./pages/TransactionReport";
 import TransactionViewDetail from "./pages/TransactionViewDetail";
 
@@ -23,7 +22,7 @@ function App() {
           <Route path="/config/charge-profile" element={<ChargeProfile/>}/>
           <Route path="/charge/:chargeCode" element={<ChargeViewDetail/>}/>
           <Route path="/members/member-list" element={<MemberList/>}/>
-          <Route path="members/:memberCode" element={<MemberTransactions/>}/>
+          {/* <Route path="members/:memberCode" element={<MemberTransactions/>}/> */}
         </Routes>
       </LayoutWrapper>
     </Router>

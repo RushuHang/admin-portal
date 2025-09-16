@@ -73,33 +73,46 @@ export default function MemberTransactions() {
               </thead>
               <tbody className="text-gray-600 text-sm">
                 {pagedTxs.map((tx, i) => (
-                  <tr key={tx.transactionId} className="hover:bg-gray-50">
-                    <td className="px-4 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.fromDate}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.toDate}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.clientRequestUniqueId}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.categoryName}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.categoryCode}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-right">{formatNPR(tx.transactionAmount)}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-right">{tx.feeAmount ?? "—"}</td>
+                  <tr key={`${tx.transactionId}-${i}`} className="hover:bg-gray-50">
+                    <td className="px-4 py-2 border-b border-gray-200 text-center">
+                      {startIdx + i + 1}
+                    </td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.clientRequestUniqueId}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{tx.categoryName ?? "-"}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.categoryCode ?? "-"}</td>
+                    {/* <td className="px-4 py-2 border-b border-gray-200 text-left"></td> */}
+                    <td className="px-4 py-2 border-b border-gray-200 text-right">
+                      <span>{tx.currency}</span>
+                      <span className="p-1.5">{formatNPR(tx.transactionAmount)}</span>
+                    </td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-right">
+                      {tx.feeAmount == null ? "—" : formatNPR(tx.feeAmount)}
+                    </td>
                     <td className="px-4 py-2 border-b border-gray-200 text-center">
                       <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[tx.paymentStatus]}`}>
                         {tx.paymentStatus}
                       </span>
                     </td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.sessionId}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.customerRemarks}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.debitBankAccountNumber}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.creditBankAccountNumber}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.memberName}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.memberCode}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.paymentProcessor ?? "—"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.payerMobileNumber ?? "—"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{tx.paymentInstrumentType ?? "—"}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.sessionId}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.customerRemarks ?? "—"}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">
+                      <div className="whitespace-nowrap">{tx.debtorBankName}</div>
+                      <div>({tx.debtorBankCode})</div>
+                    </td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.debitBankAccountNumber}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">
+                      <div className="whitespace-nowrap">{tx.creditorBankName}</div>
+                      <div>({tx.creditorBankCode})</div>
+                    </td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.creditBankAccountNumber}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.memberName ?? "—"}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.memberCode ?? "—"}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.paymentProcessor ?? "—"}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.payerMobileNumber ?? "—"}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 text-left">{tx.paymentInstrumentType ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
-
             </table>
           </div>
         )}
