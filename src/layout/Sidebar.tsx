@@ -43,7 +43,7 @@ const menuItems: MenuItem[] = [
     label: "Members",
     icon: "pi pi-users",
     children: [
-      { label: "Member List", url: "/members/list" },
+      { label: "Member List", url: "/members/member-list" },
       { label: "Member Settings", url: "/members/settings" },
     ],
   },
