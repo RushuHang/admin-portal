@@ -1,6 +1,7 @@
 import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
+import Button from "../components/Button";
 import Pagination from "../components/Pagination";
 import TransactionFilter from "../components/TransactionFilter";
 import { getTransactions, getTransactionsFilter } from "../services/transactionApi";
@@ -57,6 +58,7 @@ export default function TransactionReport() {
       setLoading(true);
       const data = await getTransactions();
       setTransactions(data);
+      setActive(false);
     } catch (err) {
       console.error("Failed to reset transactions:", err);
     } finally {
@@ -72,23 +74,14 @@ export default function TransactionReport() {
     <div className="p-6">
       {/* Toggle filter */}
       <div className="flex justify-end gap-3 items-center">
-        <span className="text-gray-700 font-sans font-semibold text-lg tracking-wide">
-          Filter
-        </span>
-        <button
-          type="button"
-          aria-label={active ? "Deactivate filter" : "Activate filter"}
+        <Button
+          icon={<i className={`pi pi-filter text-base ${active ? "text-primary-blue" : "text-black"}`}/>}
           onClick={() => setActive(!active)}
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
-            active ? "bg-blue-600" : "bg-gray-300"
-          }`}
+          variant="text"
+          className={`${active ? "text-primary-blue" : "text-black"}`}
         >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
-              active ? "translate-x-6" : "translate-x-1"
-            }`}
-          />
-        </button>
+          Filter
+        </Button>
       </div>
 
       {active && (

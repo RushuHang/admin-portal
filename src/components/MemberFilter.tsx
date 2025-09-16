@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form";
 import type { Member } from "../types/member";
+import Button from "./Button";
 
 type Props = {
   onApply: (filters: Partial<Member>) => void;
@@ -67,19 +68,13 @@ export default function MemberFilter({ onApply, onClear }: Props) {
       </div>
 
       <div className="flex items-center justify-end gap-3">
-        <button
-          type="button"
-          onClick={clear}
-          className="h-10 rounded-md border px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
-        >
+        <Button type="button" variant="outline" size="md" onClick={clear}>
           Clear
-        </button>
-        <button
-          type="submit"
-          className="h-10 rounded-md bg-primary-blue px-5 text-sm font-medium text-white hover:bg-secondary"
-        >
+        </Button>
+
+        <Button type="submit" variant="primary" size="md">
           Apply Filters
-        </button>
+        </Button>
       </div>
     </form>
   );

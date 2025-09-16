@@ -1,6 +1,7 @@
 import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
+import Button from "../components/Button";
 import MemberFilter from "../components/MemberFilter";
 import Pagination from "../components/Pagination";
 import { getMemberFilter, getMembers } from "../services/memberApi";
@@ -69,25 +70,16 @@ export default function MemberList() {
 
   return (
     <div className="p-6">
-      {/* Filter toggle */}
       <div className="flex justify-end gap-3 items-center mb-3">
-        <span className="text-gray-700 font-sans font-semibold text-lg tracking-wide">
-          Filter
-        </span>
-        <button
-          type="button"
-          aria-label={active ? "Deactivate filter" : "Activate filter"}
+        <Button
+          icon={<i className={`pi pi-filter text-base ${active ? "text-primary-blue" : "text-black"}`} />}
           onClick={() => setActive(!active)}
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
-            active ? "bg-blue-600" : "bg-gray-300"
-          }`}
+          variant="text"
+          className={`${active ? "text-primary-blue" : "text-black"}`}
         >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
-              active ? "translate-x-6" : "translate-x-1"
-            }`}
-          />
-        </button>
+          Filter
+        </Button>
+
       </div>
 
       {/* Member filter */}
@@ -164,27 +156,18 @@ export default function MemberList() {
               </tbody>
             </table>
 
-            {/* <OverlayPanel ref={op} showCloseIcon={false} dismissable className="p-0">
-              {selectedMemberCode && (
-                <div className="flex flex-col">
-                  <button className="px-3 py-2 text-left text-gray-700 hover:bg-gray-100">
-                    View Details
-                  </button>
-                </div>
-              )}
-            </OverlayPanel> */}
             <OverlayPanel ref={op} showCloseIcon={false} dismissable className="p-0">
-                        {selectedMemberCode && (
-                          <NavLink
-                            // to={`/members/${selectedMemberCode}`}
-                            to={`/reports/transaction`}
-                            onClick={() => op.current?.hide()}
-                            className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            View Transactions
-                          </NavLink>
-                        )}
-                      </OverlayPanel>
+              {selectedMemberCode && (
+                <NavLink
+                  // to={`/members/${selectedMemberCode}`}
+                  to={`/reports/transaction`}
+                  onClick={() => op.current?.hide()}
+                  className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  View Transactions
+                </NavLink>
+              )}
+            </OverlayPanel>
           </div>
         )}
       </Pagination>
