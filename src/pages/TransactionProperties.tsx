@@ -26,10 +26,11 @@ export default function TransactionProperties({ transactionId }: { transactionId
 
   if (!properties || properties.length === 0) {
     return (
-      <div className="mt-6 bg-white rounded-lg shadow-sm p-6 text-center text-gray-500">
-        <i className="pi pi-info-circle text-3xl mb-2"></i>
-        <p>No properties available for this transaction.</p>
-      </div>
+      // <div className="mt-6 bg-white rounded-lg shadow-sm p-6 text-center text-gray-500">
+      //   <i className="pi pi-info-circle text-3xl mb-2"></i>
+      //   <p>No properties available for this transaction.</p>
+      // </div>
+      null
     );
   }
 

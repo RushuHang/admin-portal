@@ -11,7 +11,7 @@ export default function TransactionNarration({ transactionId }: { transactionId:
       setLoading(true);
       try {
         const data = await getNarrations(transactionId);
-        setNarrations(data ?? []); // always an array
+        setNarrations(data ?? []);
       } catch (err) {
         console.error("Failed to fetch narrations:", err);
         setNarrations([]); // fallback to empty

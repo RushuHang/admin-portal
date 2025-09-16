@@ -1,3 +1,4 @@
+import type { AxiosError } from "axios";
 import api from "../lib/api";
 import type { FilterTransaction } from "../types/FilterTransaction";
 import { toTxnQuery } from "../types/FilterTransaction";
@@ -11,10 +12,11 @@ export async function getTransactionsFilter(filters: FilterTransaction = {}): Pr
   try {
     const res = await api.post<ApiEnvelope<Transaction[]>>("/transaction/filter", payload);
     console.log(" Filter Response:", res.data);
-    return res.data.data; // always unwrap
-  } catch (err: any) {
-    console.error(" API Error (filter):", err.response?.data || err.message);
-    throw err;
+    return res.data.data;
+  } catch (err: unknown) {
+    const error = err as AxiosError<{ message?: string }>;
+    console.error(" API Error (filter):", error.response?.data?.message || error.message);
+    throw error;
   }
 }
 

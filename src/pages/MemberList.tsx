@@ -119,7 +119,7 @@ export default function MemberList() {
                 {pagedMembers.map((member, i) => (
                   <tr key={member.memberCode} className="hover:bg-gray-50">
                     <td className="px-4 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{new Date(member.created).toLocaleString()}</td>
+                    <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap">{new Date(member.created).toLocaleString()}</td>
                     <td className="px-4 py-2 border-b border-gray-200">{member.memberName}</td>
                     <td className="px-4 py-2 border-b border-gray-200">{member.memberCode}</td>
                     <td className="px-4 py-2 border-b border-gray-200">{member.memberContactNumber?.toString()}</td>
