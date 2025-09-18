@@ -2,6 +2,7 @@ export interface Session {
   sessionId: string | number;
   sessionStatus: "PREPARED" | "RUNNING" | "CLOSED" | string;
   sessionStartDate: string;
+  sessionEndDate: string;
 }
 
 export interface SessionApiResponse {

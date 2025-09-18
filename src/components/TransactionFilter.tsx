@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { FilterTransaction } from "../types/FilterTransaction";
 import Button from "./Button";
@@ -5,14 +6,23 @@ import Button from "./Button";
 type Props = {
   onApply: (filters: FilterTransaction) => void;
   onClear?: () => void;
+  selectedSessionId?: string | null;
 };
 
-export default function TransactionFilter({ onApply, onClear }: Props) {
-  const { register, handleSubmit, reset } = useForm<FilterTransaction>();
+export default function TransactionFilter({ onApply, onClear, selectedSessionId }: Props) {
+  const { register, handleSubmit, reset, setValue, watch } = useForm<FilterTransaction>();
 
   const inputBase =
     "h-8 w-full px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 border rounded-md";
   const labelBase = "mb-1 text-sm font-medium text-gray-700";
+
+  const sessionIdValue = watch("sessionId");
+
+    useEffect(() => {
+    if (selectedSessionId) {
+      setValue("sessionId", Number(selectedSessionId));
+    }
+  }, [selectedSessionId, setValue]);
 
   const submit = (data: FilterTransaction) => {
     // Parse numeric fields and clean up the data similar to bank filters
@@ -23,6 +33,7 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
       creditorBankId: data.creditorBankId ? Number(data.creditorBankId) : undefined,
       transactionAmount: data.transactionAmount ? Number(data.transactionAmount) : undefined,
       feeAmount: data.feeAmount ? Number(data.feeAmount) : undefined,
+      sessionId: data.sessionId ? Number(data.sessionId) : undefined,
     };
     onApply(parsed);
   };
@@ -119,10 +130,21 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
 
         <div className="flex flex-col">
           <label className={labelBase}>Session Id</label>
-          <input
+          {/* <input
             type="number"
             {...register("sessionId")}
             className={inputBase}
+          /> */}
+          <input
+            type="number"
+            {...register("sessionId")}
+            className={
+              inputBase +
+              (sessionIdValue
+                ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+                : "")
+            }
+            readOnly={!!selectedSessionId} // prevent editing if chosen from calendar
           />
         </div>
 

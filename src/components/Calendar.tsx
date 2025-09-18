@@ -1,245 +1,205 @@
-import dayGridPlugin from '@fullcalendar/daygrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import listPlugin from '@fullcalendar/list';
-import FullCalendar from '@fullcalendar/react';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import { addHours, format, parse, startOfDay } from 'date-fns';
-import React, { useEffect, useState } from 'react';
-import type { CalendarEvent, Session } from '../types/session';
-import { TIME_SLOTS, getStatusColor } from '../utils/timeSlots';
+import dayGridPlugin from "@fullcalendar/daygrid";
+import interactionPlugin from "@fullcalendar/interaction";
+import FullCalendar from "@fullcalendar/react";
+import timeGridPlugin from "@fullcalendar/timegrid";
+import { useEffect, useState } from "react";
+import { SessionService } from "../services/sessionApi";
+import type { Session } from "../types/session";
+
+import type { EventClickArg, EventContentArg, EventInput } from "@fullcalendar/core";
 
 interface SessionCalendarProps {
-    selectedSessionId?: string;
+    selectedSessionId?: string | null;
     onSessionSelect?: (id: string) => void;
 }
 
-export const Calendar: React.FC<SessionCalendarProps> = ({ selectedSessionId }) => {
-    const [sessions, setSessions] = useState<Session[]>([]);
-    const [events, setEvents] = useState<CalendarEvent[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [showCreateModal, setShowCreateModal] = useState(false);
-    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-    const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('');
+export const Calendar: React.FC<SessionCalendarProps> = ({
+    selectedSessionId,
+    onSessionSelect,
+}) => {
+    const [events, setEvents] = useState<EventInput[]>([]);
+    const [currentView, setCurrentView] = useState<'month' | 'week'>('month');
+    const [currentDate, setCurrentDate] = useState(new Date());
 
-    // convert sessions -> calendar events
+    // Fetch sessions and map to calendar events
     useEffect(() => {
-        if (sessions.length > 0) {
-            const calendarEvents = convertSessionsToEvents(sessions);
-            setEvents(calendarEvents);
-        }
-    }, [sessions]);
+        async function fetchSessions() {
+            try {
+                const sessions = await SessionService.fetchSessions();
 
-    const convertSessionsToEvents = (sessions: Session[]): CalendarEvent[] => {
-        return sessions.map(session => {
-            const sessionDate = parse(session.sessionStartDate, 'M/d/yy, h:mm a', new Date());
-            const colors = getStatusColor(session.sessionStatus);
-            const endDate = addHours(sessionDate, 1);
+                const mapped = sessions.map((session: Session): EventInput => {
+                    const startDate = new Date(session.sessionStartDate);
+                    const endDate = new Date(session.sessionEndDate);
 
-            return {
-                id: session.sessionId,
-                title: `${session.sessionId} - ${session.sessionStatus}`,
-                start: sessionDate,
-                end: endDate,
-                backgroundColor: colors.bg,
-                borderColor: colors.border,
-                textColor: colors.text,
-                extendedProps: {
-                    sessionId: session.sessionId,
-                    status: session.sessionStatus
-                }
-            };
-        });
-    };
+                    // Format time for display
+                    const startTime = startDate.toLocaleTimeString('en-US', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true
+                    });
+                    const endTime = endDate.toLocaleTimeString('en-US', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true
+                    });
 
-    const handleDateSelect = (selectInfo: any) => {
-        setSelectedDate(selectInfo.start);
-        setShowCreateModal(true);
-    };
+                    return {
+                        id: String(session.sessionId),
+                        title: `${startTime} - ${endTime}`,
+                        start: session.sessionStartDate,
+                        end: session.sessionEndDate,
+                        extendedProps: {
+                            sessionId: session.sessionId,
+                            status: session.sessionStatus,
+                            fullTitle: `Session ${session.sessionId}`
+                        },
+                        backgroundColor: getStatusColor(session.sessionStatus),
+                        borderColor: getStatusColor(session.sessionStatus),
+                        textColor: '#ffffff',
+                        classNames: ['session-event']
+                    };
+                });
 
-    const handleEventClick = (clickInfo: any) => {
-        const sessionId = clickInfo.event.extendedProps.sessionId;
-        onSessionSelect?.(sessionId); 
-        const status = clickInfo.event.extendedProps.status;
-        console.log(`Session ${sessionId} clicked - Status: ${status}`);
-    };
-
-    const handleCreateSession = async () => {
-        if (!selectedDate || !selectedTimeSlot) {
-            alert('Please select a date and time slot');
-            return;
+                setEvents(mapped);
+            } catch (err) {
+                console.error("Failed to fetch sessions:", err);
+            }
         }
 
-        const timeSlot = TIME_SLOTS.find(slot => slot.id === selectedTimeSlot);
-        if (!timeSlot) return;
+        fetchSessions();
+    }, []);
 
-        try {
-            const sessionDate = startOfDay(selectedDate);
-            sessionDate.setHours(timeSlot.startHour, 0, 0, 0);
-
-            const newSessionData = {
-                sessionStartDate: format(sessionDate, 'M/d/yy, h:mm a'),
-                sessionStatus: 'PREPARED' as const
-            };
-
-            const mockSession: Session = {
-                sessionId: `${Date.now()}`,
-                sessionStatus: 'PREPARED',
-                sessionStartDate: newSessionData.sessionStartDate
-            };
-
-            setSessions(prev => [...prev, mockSession]);
-            setShowCreateModal(false);
-            setSelectedDate(null);
-            setSelectedTimeSlot('');
-        } catch (error) {
-            console.error('Failed to create session:', error);
-            alert('Failed to create session');
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case 'PREPARED': return '#3b82f6'; // Blue
+            case 'RUNNING': return '#10b981'; // Green
+            case 'CLOSED': return '#6b7280'; // Gray
+            default: return '#f59e0b'; // Orange
         }
     };
 
-    if (isLoading) {
+    const handleEventClick = (clickInfo: EventClickArg) => {
+        const sessionId = clickInfo.event.extendedProps.sessionId as string;
+        onSessionSelect?.(sessionId);
+    };
+
+    const renderEventContent = (eventInfo: EventContentArg) => {
         return (
-            <div className="flex flex-col items-center justify-center h-64 space-y-4">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-                <p className="text-gray-600">Loading sessions...</p>
+            <div className="p-1 text-xs font-medium truncate">
+                {eventInfo.event.title}
             </div>
         );
-    }
+    };
+
+    const navigateCalendar = (direction: 'prev' | 'next') => {
+        const newDate = new Date(currentDate);
+        if (currentView === 'month') {
+            newDate.setMonth(currentDate.getMonth() + (direction === 'next' ? 1 : -1));
+        } else {
+            newDate.setDate(currentDate.getDate() + (direction === 'next' ? 7 : -7));
+        }
+        setCurrentDate(newDate);
+    };
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                
-                <div className="flex space-x-3">
+        <div className="bg-white rounded-lg shadow-sm">
+            {/* Calendar Header */}
+            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+                <div className="flex items-center space-x-4">
                     <button
-                        disabled={isLoading}
-                        className="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 bg-white rounded-lg hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
+                        onClick={() => navigateCalendar('prev')}
+                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                        aria-label="Previous"
                     >
-                        <i className={`pi pi-refresh w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
-                        Refresh
+                        <i className="pi pi-chevron-left text-gray-700 text-base"></i>
+                    </button>
+
+                    <button
+                        onClick={() => setCurrentDate(new Date())}
+                        className="px-3 py-1 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded transition-colors"
+                    >
+                        Today
+                    </button>
+
+                    <button
+                        onClick={() => navigateCalendar('next')}
+                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                        aria-label="Next"
+                    >
+                        <i className="pi pi-chevron-right text-gray-700 text-base"></i>
+                    </button>
+                </div>
+
+                <h2 className="text-xl font-semibold text-gray-900">
+                    {currentDate.toLocaleDateString('en-US', { 
+                        month: 'long', 
+                        year: 'numeric' 
+                    })}
+                </h2>
+
+                <div className="flex items-center space-x-1 bg-gray-100 rounded-lg p-1">
+                    <button
+                        onClick={() => setCurrentView('month')}
+                        className={`px-3 py-1 text-sm font-medium rounded transition-colors ${
+                            currentView === 'month'
+                                ? 'bg-white text-gray-900 shadow-sm'
+                                : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                    >
+                        Month
                     </button>
                     <button
-                        onClick={() => setShowCreateModal(true)}
-                        className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                        onClick={() => setCurrentView('week')}
+                        className={`px-3 py-1 text-sm font-medium rounded transition-colors ${
+                            currentView === 'week'
+                                ? 'bg-white text-gray-900 shadow-sm'
+                                : 'text-gray-600 hover:text-gray-900'
+                        }`}
                     >
-                        <i className="pi pi-plus w-4 h-4 mr-2" />
-                        New Session
+                        Week
                     </button>
                 </div>
             </div>
 
             {/* Calendar */}
-            <div className="bg-white rounded-lg shadow-sm border p-6">
+            <div className="p-4">
                 <FullCalendar
-                    plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
-                    initialView="dayGridMonth"
-                    headerToolbar={{
-                        left: 'prev,next today',
-                        center: 'title',
-                        right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
-                    }}
+                    plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+                    initialView={currentView === 'month' ? 'dayGridMonth' : 'timeGridWeek'}
                     events={events}
-                    selectable={true}
-                    selectMirror={true}
+                    eventContent={renderEventContent}
+                    eventClick={handleEventClick}
+                    headerToolbar={false}
+                    height="auto"
                     dayMaxEvents={3}
                     moreLinkClick="popover"
-                    weekends={true}
-                    select={handleDateSelect}
-                    eventClick={handleEventClick}
+                    eventDidMount={(info) => {
+                        if (info.event.extendedProps.sessionId === selectedSessionId) {
+                            info.el.classList.add('ring-2', 'ring-blue-400', 'ring-offset-1');
+                        }
+                    }}
+                    dayHeaderFormat={{ weekday: 'short' }}
                     eventDisplay="block"
-                    height="auto"
-                    slotMinTime="08:00:00"
-                    slotMaxTime="23:00:00"
-                    businessHours={{
-                        startTime: '09:00',
-                        endTime: '21:00'
-                    }}
-                    eventTimeFormat={{
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: true
-                    }}
-                    displayEventTime={true}
-                    eventClassNames="session-event"
-                    className="fc-custom"
+                    displayEventTime={false}
+                    eventBackgroundColor="transparent"
+                    eventBorderColor="transparent"
                 />
             </div>
 
-            {/* Create Session Modal */}
-            {showCreateModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg p-6 w-96 max-w-90vw">
-                        <h3 className="text-lg font-semibold mb-4">Create New Session</h3>
-
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Selected Date
-                                </label>
-                                <input
-                                    type="text"
-                                    value={selectedDate ? format(selectedDate, 'PPP') : ''}
-                                    readOnly
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Time Slot
-                                </label>
-                                <select
-                                    value={selectedTimeSlot}
-                                    onChange={(e) => setSelectedTimeSlot(e.target.value)}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                >
-                                    <option value="">Select a time slot</option>
-                                    {TIME_SLOTS.map(slot => (
-                                        <option key={slot.id} value={slot.id}>
-                                            {slot.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-
-                        <div className="flex justify-end space-x-4 mt-6">
-                            <button
-                                onClick={() => {
-                                    setShowCreateModal(false);
-                                    setSelectedDate(null);
-                                    setSelectedTimeSlot('');
-                                }}
-                                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleCreateSession}
-                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                            >
-                                Create Session
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Selected Session Highlight */}
+            {/* Selected Session Info */}
             {selectedSessionId && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-blue-800 font-medium">
-                                Selected Session: {selectedSessionId}
-                            </p>
-                            {sessions.find(s => s.sessionId === selectedSessionId) && (
-                                <p className="text-blue-600 text-sm mt-1">
-                                    Status: {sessions.find(s => s.sessionId === selectedSessionId)?.sessionStatus} |
-                                    Date: {sessions.find(s => s.sessionId === selectedSessionId)?.sessionStartDate}
-                                </p>
-                            )}
+                <div className="px-4 pb-4">
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-blue-800">
+                                Selected Session: #{selectedSessionId}
+                            </span>
+                            <button
+                                onClick={() => onSessionSelect?.('')}
+                                className="text-blue-600 hover:text-blue-800 text-sm"
+                            >
+                                Clear Selection
+                            </button>
                         </div>
                     </div>
                 </div>

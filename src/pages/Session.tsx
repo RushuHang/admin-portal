@@ -6,7 +6,6 @@ const Session = () => {
     
     return (
         <>
-            {/* <div>Session</div> */}
             <Calendar
               selectedSessionId={selectedSessionId}
               onSessionSelect={(id: string) => setSelectedSessionId(id)} />

@@ -17,7 +17,7 @@ export type FilterTransaction = {
   paymentProcessor?: string;
   payerMobileNumber?: string;
   paymentInstrumentType?: string;
-  sessionId?: string;
+  sessionId?: string | number;
 
   // Amounts
   transactionAmount?: number;

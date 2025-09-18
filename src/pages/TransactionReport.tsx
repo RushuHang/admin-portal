@@ -20,7 +20,7 @@ const statusClasses: Record<string, string> = {
   FAILED: "bg-red-100 text-red-700",
 };
 
-export default function TransactionReport() {
+export default function TransactionReport({ selectedSessionId }: { selectedSessionId?: string | null }) {
   const op = useRef<OverlayPanel>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,8 +30,14 @@ export default function TransactionReport() {
   useEffect(() => {
     async function fetchTransactions() {
       try {
+        if (selectedSessionId) {
+          // ✅ filter transactions by sessionId
+          const data = await getTransactionsFilter({ sessionId: selectedSessionId });
+          setTransactions(data);
+        } else {
         const data = await getTransactions();
         setTransactions(data);
+      }
       } catch (err) {
         console.error("Failed to fetch transactions:", err);
       } finally {
@@ -39,7 +45,7 @@ export default function TransactionReport() {
       }
     }
     fetchTransactions();
-  }, []);
+  }, [selectedSessionId]);
 
   const handleApplyFilters = async (filters: FilterTransaction) => {
     try {
@@ -88,6 +94,7 @@ export default function TransactionReport() {
         <TransactionFilter
           onApply={handleApplyFilters}
           onClear={handleClearFilters}
+          selectedSessionId={selectedSessionId}
         />
       )}
 
