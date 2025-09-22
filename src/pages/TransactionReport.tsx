@@ -27,25 +27,46 @@ export default function TransactionReport({ selectedSessionId }: { selectedSessi
   const [selectedTransactionId, setSelectedTransactionId] = useState<number | null>(null);
   const [active, setActive] = useState(false);
 
+  // useEffect(() => {
+  //   async function fetchTransactions() {
+  //     try {
+  //       if (selectedSessionId) {
+  //         const data = await getTransactionsFilter({ sessionId: selectedSessionId });
+  //         setTransactions(data);
+  //       } else {
+  //       const data = await getTransactions();
+  //       setTransactions(data);
+  //     }
+  //     } catch (err) {
+  //       console.error("Failed to fetch transactions:", err);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   }
+  //   fetchTransactions();
+  // }, [selectedSessionId]);
+
   useEffect(() => {
-    async function fetchTransactions() {
-      try {
-        if (selectedSessionId) {
-          // ✅ filter transactions by sessionId
-          const data = await getTransactionsFilter({ sessionId: selectedSessionId });
-          setTransactions(data);
-        } else {
+  async function fetchTransactions() {
+    setLoading(true);
+    try {
+      if (selectedSessionId) {
+        const data = await getTransactionsFilter({ sessionId: Number(selectedSessionId) });
+        setTransactions(data);
+        setActive(true); // show filter so user sees locked session field
+      } else {
         const data = await getTransactions();
         setTransactions(data);
       }
-      } catch (err) {
-        console.error("Failed to fetch transactions:", err);
-      } finally {
-        setLoading(false);
-      }
+    } catch (err) {
+      console.error("Failed to fetch transactions:", err);
+    } finally {
+      setLoading(false);
     }
-    fetchTransactions();
-  }, [selectedSessionId]);
+  }
+  fetchTransactions();
+}, [selectedSessionId]);
+
 
   const handleApplyFilters = async (filters: FilterTransaction) => {
     try {

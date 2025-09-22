@@ -18,11 +18,19 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId 
 
   const sessionIdValue = watch("sessionId");
 
-    useEffect(() => {
-    if (selectedSessionId) {
-      setValue("sessionId", Number(selectedSessionId));
-    }
-  }, [selectedSessionId, setValue]);
+  //   useEffect(() => {
+  //   if (selectedSessionId) {
+  //     setValue("sessionId", Number(selectedSessionId));
+  //   }
+  // }, [selectedSessionId, setValue]);
+
+  useEffect(() => {
+  if (selectedSessionId) {
+    setValue("sessionId", Number(selectedSessionId));
+  } else {
+    reset({ sessionId: undefined }); // clear if no session selected
+  }
+}, [selectedSessionId, setValue, reset]);
 
   const submit = (data: FilterTransaction) => {
     // Parse numeric fields and clean up the data similar to bank filters

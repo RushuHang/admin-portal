@@ -40,8 +40,8 @@ export interface Transaction {
 export interface CalendarEvent {
   id: string;
   title: string;
-  start: Date;
-  end: Date;
+  start:string | Date;
+  end:string | Date;
   backgroundColor?: string;
   borderColor?: string;
   textColor?: string;
