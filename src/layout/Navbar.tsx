@@ -1,22 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { OverlayPanel } from "primereact/overlaypanel";
+import { useRef } from "react";
 import CustomBreadcrumb from "../components/CustomBreadcrumb";
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const op = useRef<OverlayPanel>(null);
 
   return (
     <nav className="w-full bg-secondary border-b border-gray-200 p-3 flex items-center justify-between">
@@ -33,18 +20,18 @@ export default function Navbar() {
             className="w-full pl-10 pr- 3 py-1 border border-gray-300 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           />
         </div>
-        <div className="relative" ref={dropdownRef}>
+        <div className="relative">
           <button
             type="button"
-            onClick={() => setOpen(!open)}
+            onClick={(e) => op.current?.toggle(e)}
             className="border rounded-full p-1 text-xl flex items-center justify-center bg-gray-100 transition"
             aria-label="user-menu"
           >
             <i className="pi pi-user text-[1.5rem]"></i>
           </button>
 
-          {open && (
-            <div className="absolute right-0 mt-4 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50">
+          <OverlayPanel ref={op} showCloseIcon={false} dismissable className="p-0 mt-3">
+            <div className="w-48 bg-white border border-gray-200 rounded-md shadow-lg">
               <div className="px-4 py-3 border-b border-gray-100">
                 <p className="font-semibold text-gray-700">Admin</p>
                 <p className="text-gray-500 text-sm">admin@admin.com</p>
@@ -62,7 +49,7 @@ export default function Navbar() {
                 </li>
               </ul>
             </div>
-          )}
+          </OverlayPanel>
         </div>
       </div>
     </nav>

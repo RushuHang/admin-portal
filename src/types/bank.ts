@@ -18,7 +18,7 @@ export interface Bank {
 
 export interface BankAccount {
   id: number;
-  bankId:number;
+  bankId?:number;
   accountNumber: string;
   accountName: string;
   accountType: string;
@@ -29,7 +29,7 @@ export interface BankAccount {
 
 export interface BankNarration {
   id: number;
-  bankId: number;
+  bankId?: number;
   categoryCode: string;
   categoryName: string;
   transactionTypeCode: string;

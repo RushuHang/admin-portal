@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form";
 import type { FilterBank } from "../types/FilterBank";
+import Button from "./Button";
 
 type Props = {
     onApply: (filters: FilterBank) => void;
@@ -40,18 +41,6 @@ export default function BankFilter({ onApply, onClear }: Props) {
             </div>
 
             <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
-                <div className="flex flex-col">
-                    <label className={labelBase}>From Date</label>
-                    <input type="date" {...register("fromDate")} className={inputBase} />
-                </div>
-                <div className="flex flex-col">
-                    <label className={labelBase}>To Date</label>
-                    <input
-                        type="date"
-                        {...register("toDate")}
-                        className={inputBase + " bg-gray-50"}
-                    />
-                </div>
                 {/* Bank Code */}
                 <div className="flex flex-col">
                     <label className={labelBase}>Bank Code</label>
@@ -62,26 +51,6 @@ export default function BankFilter({ onApply, onClear }: Props) {
                 <div className="flex flex-col">
                     <label className={labelBase}>Bank Name</label>
                     <input type="text" {...register("bankName")} className={inputBase} />
-                </div>
-
-                {/* Commission Account Number */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Commission Account Number</label>
-                    <input
-                        type="text"
-                        {...register("commissionAccountNumber")}
-                        className={inputBase}
-                    />
-                </div>
-
-                {/* Default Branch Code */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Default Branch Code</label>
-                    <input
-                        type="text"
-                        {...register("defaultBranchCode")}
-                        className={inputBase}
-                    />
                 </div>
 
                 {/* Status */}
@@ -99,72 +68,16 @@ export default function BankFilter({ onApply, onClear }: Props) {
                     <label className={labelBase}>Swift Code</label>
                     <input type="text" {...register("swiftCode")} className={inputBase} />
                 </div>
-
-                {/* Validation URL */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Account Validation URL</label>
-                    <input
-                        type="text"
-                        {...register("accountValidationUrl")}
-                        className={inputBase}
-                    />
-                </div>
-
-                {/* Validation Username */}
-                {/* <div className="flex flex-col">
-                    <label className={labelBase}>Account Validation Username</label>
-                    <input
-                        type="text"
-                        {...register("accountValidationUsername")}
-                        className={inputBase}
-                    />
-                </div> */}
-
-                {/* Payment Processor */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Payment Processor</label>
-                    <input
-                        type="text"
-                        {...register("paymentProcessor")}
-                        className={inputBase}
-                    />
-                </div>
-
-                {/* Toggles */}
-                <div className="flex flex-col">
-                    <label className={labelBase}>Account Payment Enabled</label>
-                    <select {...register("accountPaymentEnabled")} className={inputBase}>
-                        <option value="">-- Select --</option>
-                        <option value="true">Yes</option>
-                        <option value="false">No</option>
-                    </select>
-                </div>
-
-                <div className="flex flex-col">
-                    <label className={labelBase}>Mobile Payment Enabled</label>
-                    <select {...register("mobilePaymentEnabled")} className={inputBase}>
-                        <option value="">-- Select --</option>
-                        <option value="true">Yes</option>
-                        <option value="false">No</option>
-                    </select>
-                </div>
             </div>
 
             {/* Footer buttons */}
             <div className="flex items-center justify-end gap-3 ">
-                <button
-                    type="button"
-                    onClick={clear}
-                    className="h-10 rounded-md border px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
+                <Button type="button" variant="outline" size="md" onClick={clear}>
                     Clear
-                </button>
-                <button
-                    type="submit"
-                    className="h-10 rounded-md bg-primary-blue px-5 text-sm font-medium text-white hover:bg-secondary"
-                >
+                </Button>
+                <Button type="submit" variant="primary" size="md">
                     Apply Filters
-                </button>
+                </Button>
             </div>
         </form>
     );

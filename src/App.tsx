@@ -2,9 +2,12 @@ import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import LayoutWrapper from "./layout/LayoutWrapper";
 import BankDetail from "./pages/BankDetail";
 import BankViewDetail from "./pages/BankViewDetail";
+import ChargeProfile from "./pages/ChargeProfile";
+import ChargeViewDetail from "./pages/ChargeViewDetail";
 import Home from "./pages/Home";
-import TransactionDetail from "./pages/TransactionDetail";
+import MemberList from "./pages/MemberList";
 import TransactionReport from "./pages/TransactionReport";
+import TransactionViewDetail from "./pages/TransactionViewDetail";
 
 function App() {
   return (
@@ -13,12 +16,13 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/reports/transaction" element={<TransactionReport />} />
-          <Route
-            path="/reports/transaction/details"
-            element={<TransactionDetail />}
-          />
+          <Route path="/transactions/:transactionId" element={<TransactionViewDetail />} />
           <Route path="/config/bank-detail" element={<BankDetail />} />
           <Route path="/banks/:bankCode" element={<BankViewDetail />} />
+          <Route path="/config/charge-profile" element={<ChargeProfile/>}/>
+          <Route path="/charge/:chargeCode" element={<ChargeViewDetail/>}/>
+          <Route path="/members/member-list" element={<MemberList/>}/>
+          {/* <Route path="members/:memberCode" element={<MemberTransactions/>}/> */}
         </Routes>
       </LayoutWrapper>
     </Router>

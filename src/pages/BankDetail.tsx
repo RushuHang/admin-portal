@@ -2,6 +2,7 @@ import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import BankFilter from "../components/BankFilter";
+import Button from "../components/Button";
 import Pagination from "../components/Pagination";
 import { filterBanks, getBanks } from "../services/bankApi";
 import type { Bank } from "../types/bank";
@@ -65,6 +66,7 @@ export default function BankDetail() {
       setLoading(true);
       const res = await getBanks();
       setBanks(res.data);
+      setActive(false);
     } catch (err) {
       console.error("Failed to reset banks:", err);
     } finally {
@@ -82,23 +84,15 @@ export default function BankDetail() {
   return (
     <div className="p-6">
       <div className="flex justify-end gap-3 items-center">
-        <span className="text-gray-700 font-sans font-semibold text-lg tracking-wide">
-          Filter
-        </span>
-        <button
-          type="button"
-          aria-label={active ? "Deactivate filter" : "Activate filter"}
+        <Button
+          icon={<i className={`pi pi-filter text-base ${active ? "text-primary-blue" : "text-black"}`} />}
           onClick={() => setActive(!active)}
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
-            active ? "bg-blue-600" : "bg-gray-300"
-          }`}
+          variant="text"
+          className={`${active ? "text-primary-blue" : "text-black"}`}
         >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
-              active ? "translate-x-6" : "translate-x-1"
-            }`}
-          />
-        </button>
+          Filter
+        </Button>
+
       </div>
       {active && (
         <BankFilter
@@ -106,7 +100,7 @@ export default function BankDetail() {
           onClear={handleClearFilters}
         />
       )}
-      <Pagination data={banks} initialPageSize={5}>
+      <Pagination data={banks} initialPageSize={10}>
         {(pagedBanks, startIdx) => (
           <div className="relative mt-5 max-h-[400px] overflow-y-auto">
             <table className="min-w-full border bg-white border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">

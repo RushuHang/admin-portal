@@ -22,9 +22,9 @@ const menuItems: MenuItem[] = [
       {
         label: "Transaction Report",
         url: "/reports/transaction",
-        children: [
-          { label: "Transaction Detail", url: "/reports/transaction/details" },
-        ],
+        // children: [
+        //   { label: "Transaction Detail", url: "/reports/transaction/details" },
+        // ],
       },
       { label: "NRB Report", url: "/reports/nrb" },
       { label: "Account Validation", url: "/reports/validation" },
@@ -35,7 +35,7 @@ const menuItems: MenuItem[] = [
     icon: "pi pi-cog",
     children: [
       { label: "Bank Detail", url: "/config/bank-detail" },
-      { label: "Charge Profile", url: "/config/profile" },
+      { label: "Charge Profile", url: "/config/charge-profile" },
       { label: "Transaction Type", url: "/config/transaction" },
     ],
   },
@@ -43,8 +43,7 @@ const menuItems: MenuItem[] = [
     label: "Members",
     icon: "pi pi-users",
     children: [
-      { label: "Member List", url: "/members/list" },
-      { label: "Member Settings", url: "/members/settings" },
+      { label: "Member List", url: "/members/member-list" },
     ],
   },
   {
@@ -190,7 +189,7 @@ export default function Sidebar() {
     <aside
       className={`${
         collapsed ? "w-16" : "w-64"
-      } sticky top-0 bg-primary-white border-r border-gray-200 p-3 select-none flex flex-col transition-all duration-300`}
+      }  p-3 select-none flex flex-col transition-all duration-300`}
     >
       {/* Header with collapse button */}
       <div
