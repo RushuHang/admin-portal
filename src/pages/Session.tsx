@@ -1,20 +1,3 @@
-// import { useState } from "react";
-// import { Calendar } from "../components/Calendar";
-
-// const Session = () => {
-//     const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
-    
-//     return (
-//         <>
-//             <Calendar
-//               selectedSessionId={selectedSessionId}
-//               onSessionSelect={(id: string) => setSelectedSessionId(id)} />
-//         </>
-//     )
-// }
-
-// export default Session
-
 import { useState } from "react";
 import { Calendar } from "../components/Calendar";
 import TransactionReport from "./TransactionReport";
@@ -47,9 +30,9 @@ const Session = () => {
           selectedSessionId={selectedSessionId}
           onSessionSelect={(sessionId) => {
             setSelectedSessionId(sessionId);
-            setActiveTab("report"); // 🔀 Auto-switch to report
+            setActiveTab("report"); //  Auto-switch to report
           }}
-          setActiveTab={setActiveTab} // optional, for internal calendar clicks
+          setActiveTab={setActiveTab} 
         />
       )}
 
