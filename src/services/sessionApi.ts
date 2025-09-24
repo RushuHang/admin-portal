@@ -37,7 +37,7 @@ export class SessionService {
   }
 
   // GET: paginated sessions
-  static async fetchSessionsPaginated(page = 0, size = 10): Promise<Session[]> {
+  static async fetchSessionsPaginated(page = 0, size = 1000): Promise<Session[]> {
     try {
       const response: AxiosResponse<SessionApiResponse> = await sessionApi.get("/sessions", {
         params: { page, size },

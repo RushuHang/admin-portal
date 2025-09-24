@@ -3,13 +3,16 @@ import { useForm } from "react-hook-form";
 import type { FilterTransaction } from "../types/FilterTransaction";
 import Button from "./Button";
 
+
 type Props = {
   onApply: (filters: FilterTransaction) => void;
   onClear?: () => void;
   selectedSessionId?: string | null;
+  selectedFromDate?: string | null;
+  selectedToDate?: string | null;  
 };
 
-export default function TransactionFilter({ onApply, onClear, selectedSessionId }: Props) {
+export default function TransactionFilter({ onApply, onClear, selectedSessionId, selectedFromDate, selectedToDate, }: Props) {
   const { register, handleSubmit, reset, setValue, watch } = useForm<FilterTransaction>();
 
   const inputBase =
@@ -17,20 +20,25 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId 
   const labelBase = "mb-1 text-sm font-medium text-gray-700";
 
   const sessionIdValue = watch("sessionId");
-
-  //   useEffect(() => {
-  //   if (selectedSessionId) {
-  //     setValue("sessionId", Number(selectedSessionId));
-  //   }
-  // }, [selectedSessionId, setValue]);
+  const fromDateValue = watch("fromDate");
+  const toDateValue = watch("toDate");
 
   useEffect(() => {
   if (selectedSessionId) {
     setValue("sessionId", Number(selectedSessionId));
   } else {
-    reset({ sessionId: undefined }); // clear if no session selected
+    reset({ sessionId: undefined });
   }
 }, [selectedSessionId, setValue, reset]);
+
+ useEffect(() => {
+    if (selectedFromDate) {
+      setValue("fromDate", selectedFromDate);
+    }
+    if (selectedToDate) {
+      setValue("toDate", selectedToDate);
+    }
+  }, [selectedFromDate, selectedToDate, setValue]);
 
   const submit = (data: FilterTransaction) => {
     // Parse numeric fields and clean up the data similar to bank filters
@@ -65,14 +73,30 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId 
         {/* Date Range */}
         <div className="flex flex-col">
           <label className={labelBase}>From Date</label>
-          <input type="date" {...register("fromDate")} className={inputBase} />
+          <input
+            type="date"
+            {...register("fromDate")}
+            className={
+              inputBase +
+              (fromDateValue
+                ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+                : "")
+            }
+            readOnly={!!selectedFromDate}
+          />
         </div>
         <div className="flex flex-col">
           <label className={labelBase}>To Date</label>
-          <input
+           <input
             type="date"
             {...register("toDate")}
-            className={inputBase + " bg-gray-50"}
+            className={
+              inputBase +
+              (toDateValue
+                ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+                : "")
+            }
+            readOnly={!!selectedToDate}
           />
         </div>
 
