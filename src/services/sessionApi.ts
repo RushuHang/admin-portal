@@ -20,35 +20,32 @@ export class SessionService {
     }
   }
 
-  // GET: all active sessions
-  static async fetchActiveSessions(): Promise<Session[]> {
-    try {
-      const response: AxiosResponse<SessionApiResponse> = await sessionApi.get("/sessions",
-        // {params: { page, size },}
-      );
-      if (response.data.success) {
-        return response.data.data || [];
-      }
-      throw new Error(response.data.message || "Failed to fetch active sessions");
-    } catch (err) {
-      console.error("Error fetching active sessions:", err);
-      throw err;
-    }
-  }
+static async fetchAllSessions(size = 500): Promise<Session[]> {
+  try {
+    let allSessions: Session[] = [];
+    let page = 0;
+    let hasMore = true;
 
-  // GET: paginated sessions
-  static async fetchSessionsPaginated(page = 0, size = 1000): Promise<Session[]> {
-    try {
+    while (hasMore) {
       const response: AxiosResponse<SessionApiResponse> = await sessionApi.get("/sessions", {
         params: { page, size },
       });
+
       if (response.data.success) {
-        return response.data.data || [];
+        const data = response.data.data || [];
+        allSessions = [...allSessions, ...data];
+        hasMore = data.length === size; // if full page, there might be more
+        page++;
+      } else {
+        throw new Error(response.data.message || "Failed to fetch sessions");
       }
-      throw new Error(response.data.message || "Failed to fetch paginated sessions");
-    } catch (err) {
-      console.error("Error fetching paginated sessions:", err);
-      throw err;
     }
+
+    return allSessions;
+  } catch (err) {
+    console.error("Error fetching all sessions:", err);
+    throw err;
   }
+}
+
 }

@@ -30,7 +30,7 @@ export const Calendar: React.FC<CalendarProps> = ({
   useEffect(() => {
     async function fetchSessions() {
       try {
-        const sessions = await SessionService.fetchActiveSessions();
+        const sessions = await SessionService.fetchAllSessions();
 
         const mapped: EventInput[] = sessions.map((s) => {
           const start = new Date(s.sessionStartDate);
@@ -125,14 +125,14 @@ export const Calendar: React.FC<CalendarProps> = ({
     const viewportHeight = window.innerHeight;
 
     let x = rect.left + window.scrollX;
-    let y = rect.bottom + window.scrollY + 8;
+    let y = rect.bottom + window.scrollY;
 
     if (x + dropdownWidth > viewportWidth) {
       x = rect.right + window.scrollX - dropdownWidth;
     }
 
     if (y + dropdownHeight > viewportHeight + window.scrollY) {
-      y = rect.top + window.scrollY - dropdownHeight - 8;
+      y = rect.top + window.scrollY - dropdownHeight;
     }
 
     setDropdown({ x, y, sessions });
@@ -281,7 +281,7 @@ export const Calendar: React.FC<CalendarProps> = ({
               return (
                 <button
                   key={session.sessionId}
-                  className={`w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md ${
+                  className={`w-full p-3 transition-all duration-200 text-left hover:shadow-md ${
                     String(session.sessionId) === selectedSessionId
                       ? "border-blue-300 bg-blue-50 shadow-sm"
                       : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
