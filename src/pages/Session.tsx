@@ -4,6 +4,8 @@ import TransactionReport from "./TransactionReport";
 
 const Session = () => {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [selectedFromDate, setSelectedFromDate] = useState<string | null>(null);
+  const [selectedToDate, setSelectedToDate] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"calendar" | "report">("calendar");
 
   return (
@@ -28,16 +30,22 @@ const Session = () => {
       {activeTab === "calendar" && (
         <Calendar
           selectedSessionId={selectedSessionId}
-          onSessionSelect={(sessionId) => {
+          onSessionSelect={(sessionId, fromDate, toDate) => {
             setSelectedSessionId(sessionId);
-            setActiveTab("report"); //  Auto-switch to report
+            setSelectedFromDate(fromDate);
+            setSelectedToDate(toDate);
+            setActiveTab("report"); // Auto-switch to report
           }}
-          setActiveTab={setActiveTab} 
+          setActiveTab={setActiveTab}
         />
       )}
 
       {activeTab === "report" && (
-        <TransactionReport selectedSessionId={selectedSessionId} />
+        <TransactionReport
+          selectedSessionId={selectedSessionId}
+          selectedFromDate={selectedFromDate}
+          selectedToDate={selectedToDate}
+        />
       )}
     </div>
   );

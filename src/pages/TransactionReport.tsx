@@ -20,7 +20,15 @@ const statusClasses: Record<string, string> = {
   FAILED: "bg-red-100 text-red-700",
 };
 
-export default function TransactionReport({ selectedSessionId }: { selectedSessionId?: string | null }) {
+export default function TransactionReport({
+  selectedSessionId,
+  selectedFromDate,
+  selectedToDate,
+}: {
+  selectedSessionId?: string | null;
+  selectedFromDate?: string | null;
+  selectedToDate?: string | null;
+}) {
   const op = useRef<OverlayPanel>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -116,6 +124,8 @@ export default function TransactionReport({ selectedSessionId }: { selectedSessi
           onApply={handleApplyFilters}
           onClear={handleClearFilters}
           selectedSessionId={selectedSessionId}
+          selectedFromDate={selectedFromDate}
+          selectedToDate={selectedToDate} 
         />
       )}
 
