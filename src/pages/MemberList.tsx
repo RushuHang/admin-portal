@@ -43,6 +43,7 @@ export default function MemberList() {
       setLoading(true);
       const data = await getMemberFilter(filters);
       setMembers(data);
+      setActive(false);
     } catch (err) {
       console.error("Failed to filter members:", err);
     } finally {

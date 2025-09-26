@@ -7,31 +7,33 @@ import Button from "./Button";
 type Props = {
   onApply: (filters: FilterTransaction) => void;
   onClear?: () => void;
+  onClose?: () => void;
   selectedSessionId?: string | null;
   selectedFromDate?: string | null;
-  selectedToDate?: string | null;  
+  selectedToDate?: string | null;
 };
 
-export default function TransactionFilter({ onApply, onClear, selectedSessionId, selectedFromDate, selectedToDate, }: Props) {
+export default function TransactionFilter({ onApply, onClear, onClose, selectedSessionId, selectedFromDate, selectedToDate, }: Props) {
   const { register, handleSubmit, reset, setValue, watch } = useForm<FilterTransaction>();
 
   const inputBase =
     "h-8 w-full px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 border rounded-md";
   const labelBase = "mb-1 text-sm font-medium text-gray-700";
 
+  const dateRangeValue = watch("dateRange");
   const sessionIdValue = watch("sessionId");
   const fromDateValue = watch("fromDate");
   const toDateValue = watch("toDate");
 
   useEffect(() => {
-  if (selectedSessionId) {
-    setValue("sessionId", Number(selectedSessionId));
-  } else {
-    reset({ sessionId: undefined });
-  }
-}, [selectedSessionId, setValue, reset]);
+    if (selectedSessionId) {
+      setValue("sessionId", Number(selectedSessionId));
+    } else {
+      reset({ sessionId: undefined });
+    }
+  }, [selectedSessionId, setValue, reset]);
 
- useEffect(() => {
+  useEffect(() => {
     if (selectedFromDate) {
       setValue("fromDate", selectedFromDate);
     }
@@ -45,17 +47,23 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId,
     const parsed: FilterTransaction = {
       ...data,
       transactionId: data.transactionId ? Number(data.transactionId) : undefined,
-      debtorBankId: data.debtorBankId ? Number(data.debtorBankId) : undefined,
-      creditorBankId: data.creditorBankId ? Number(data.creditorBankId) : undefined,
+      debtorBankCode: data.debtorBankCode ? Number(data.debtorBankCode) : undefined,
+      creditorBankCode: data.creditorBankCode ? Number(data.creditorBankCode) : undefined,
       transactionAmount: data.transactionAmount ? Number(data.transactionAmount) : undefined,
       feeAmount: data.feeAmount ? Number(data.feeAmount) : undefined,
       sessionId: data.sessionId ? Number(data.sessionId) : undefined,
     };
     onApply(parsed);
+    if (onClose) onClose();
   };
 
   const clear = () => {
-    reset();
+    // reset();
+    reset({
+      dateRange: "today",
+      fromDate: "",
+      toDate: "",
+    });
     onClear?.();
   };
 
@@ -72,36 +80,58 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId,
       <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
         {/* Date Range */}
         <div className="flex flex-col">
-          <label className={labelBase}>From Date</label>
-          <input
-            type="date"
-            {...register("fromDate")}
-            className={
-              inputBase +
-              (fromDateValue
-                ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
-                : "")
-            }
-            readOnly={!!selectedFromDate}
-          />
+          <label className={labelBase}>Date Range</label>
+          <select {...register("dateRange")} className={inputBase}>
+            <option value="today">Today</option>
+            <option value="custom">Custom</option>
+          </select>
         </div>
+
+        {dateRangeValue === "custom" && (
+          <>
+            <div className="flex flex-col">
+              <label className={labelBase}>From Date</label>
+              <input
+                type="date"
+                {...register("fromDate")}
+                className={
+                  inputBase +
+                  (fromDateValue
+                    ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+                    : "")
+                }
+                required={dateRangeValue === "custom"}
+                readOnly={!!selectedFromDate}
+              />
+            </div>
+            <div className="flex flex-col">
+              <label className={labelBase}>To Date</label>
+              <input
+                type="date"
+                {...register("toDate")}
+                className={
+                  inputBase +
+                  (toDateValue
+                    ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+                    : "")
+                }
+                required={dateRangeValue === "custom"}
+                readOnly={!!selectedToDate}
+              />
+            </div>
+          </>
+        )}
+
         <div className="flex flex-col">
-          <label className={labelBase}>To Date</label>
-           <input
-            type="date"
-            {...register("toDate")}
-            className={
-              inputBase +
-              (toDateValue
-                ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
-                : "")
-            }
-            readOnly={!!selectedToDate}
-          />
+          <label className={labelBase}>Client</label>
+          <select {...register("client")} className={inputBase}>
+            <option value="today">City Express</option>
+            <option value="custom">IME</option>
+            <option value="custom">Remit</option>
+          </select>
         </div>
 
         {/* Transaction Details */}
-
         <div className="flex flex-col">
           <label className={labelBase}>Client Request Unique ID</label>
           <input
@@ -111,15 +141,6 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId,
           />
         </div>
 
-        {/* Category */}
-        {/* <div className="flex flex-col">
-          <label className={labelBase}>Category Name</label>
-          <input
-            type="text"
-            {...register("categoryName")}
-            className={inputBase}
-          />
-        </div> */}
         <div className="flex flex-col">
           <label className={labelBase}>Category Code</label>
           <input
@@ -154,19 +175,16 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId,
           <label className={labelBase}>Payment Status</label>
           <select {...register("paymentStatus")} className={inputBase}>
             <option value="">-- Select --</option>
+            <option value="SUCCESS">ALL</option>
             <option value="SUCCESS">SUCCESS</option>
             <option value="PENDING">PENDING</option>
             <option value="FAILED">FAILED</option>
+            <option value="SUCCESS">REVERSED</option>
           </select>
         </div>
 
         <div className="flex flex-col">
           <label className={labelBase}>Session Id</label>
-          {/* <input
-            type="number"
-            {...register("sessionId")}
-            className={inputBase}
-          /> */}
           <input
             type="number"
             {...register("sessionId")}
@@ -176,16 +194,24 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId,
                 ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
                 : "")
             }
-            readOnly={!!selectedSessionId} // prevent editing if chosen from calendar
+            readOnly={!!selectedSessionId}
           />
         </div>
 
         {/* Bank Information */}
         <div className="flex flex-col">
-          <label className={labelBase}>Debtor Bank ID</label>
+          <label className={labelBase}>Debtor Bank Name</label>
           <input
-            type="number"
-            {...register("debtorBankId")}
+            type="text"
+            {...register("debtorBankName")}
+            className={inputBase}
+          />
+        </div>
+        <div className="flex flex-col">
+          <label className={labelBase}>Debtor Bank Code</label>
+          <input
+            type="text"
+            {...register("debtorBankCode")}
             className={inputBase}
           />
         </div>
@@ -198,10 +224,18 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId,
           />
         </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Creditor Bank ID</label>
+          <label className={labelBase}>Creditor Bank Name</label>
           <input
-            type="number"
-            {...register("creditorBankId")}
+            type="text"
+            {...register("creditorBankName")}
+            className={inputBase}
+          />
+        </div>
+        <div className="flex flex-col">
+          <label className={labelBase}>Creditor Bank Code</label>
+          <input
+            type="text"
+            {...register("creditorBankCode")}
             className={inputBase}
           />
         </div>
@@ -214,15 +248,6 @@ export default function TransactionFilter({ onApply, onClear, selectedSessionId,
           />
         </div>
 
-        {/* Member Information */}
-        {/* <div className="flex flex-col">
-          <label className={labelBase}>Member Name</label>
-          <input
-            type="text"
-            {...register("memberName")}
-            className={inputBase}
-          />
-        </div> */}
         <div className="flex flex-col">
           <label className={labelBase}>Member Code</label>
           <input

@@ -1,16 +1,22 @@
 export type FilterTransaction = {
+  dateRange?: string;
   fromDate?: string;
   toDate?: string;
+  client: string;
   transactionId?: number;
   clientRequestUniqueId?: string;
+  networkReferenceId?: string;
   categoryName?: string;
   categoryCode?: string;
   currency?: string;
   paymentStatus?: "SUCCESS" | "PENDING" | "FAILED" | string;
+  transactionStatus?:"ALL" | "PENDING" | "SUCCESS" | "FAILED" | "REVERSED";
   customerRemarks?: string;
-  debtorBankId?: number;
+  debtorBankName?: string;
+  debtorBankCode?: number;
   debitBankAccountNumber?: string;
-  creditorBankId?: number;
+  creditorBankName?:string;
+  creditorBankCode?: number;
   creditBankAccountNumber?: string;
   memberName?: string;
   memberCode?: string;

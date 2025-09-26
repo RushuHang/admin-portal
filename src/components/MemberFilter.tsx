@@ -5,9 +5,10 @@ import Button from "./Button";
 type Props = {
   onApply: (filters: Partial<Member>) => void;
   onClear?: () => void;
+  onClose?: () => void; 
 };
 
-export default function MemberFilter({ onApply, onClear }: Props) {
+export default function MemberFilter({ onApply, onClear, onClose }: Props) {
   const { register, handleSubmit, reset } = useForm<Partial<Member>>();
 
   const inputBase =
@@ -16,6 +17,7 @@ export default function MemberFilter({ onApply, onClear }: Props) {
 
   const submit = (data: Partial<Member>) => {
     onApply(data);
+    if (onClose) onClose();
   };
 
   const clear = () => {

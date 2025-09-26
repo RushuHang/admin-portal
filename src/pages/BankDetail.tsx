@@ -54,6 +54,7 @@ export default function BankDetail() {
       const normalized = normalizeFilters(filters);
       const res = await filterBanks(normalized);
       setBanks(res.data);
+      setActive(false);
     } catch (err) {
       console.error("Failed to filter banks:", err);
     } finally {

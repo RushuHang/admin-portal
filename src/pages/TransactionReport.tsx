@@ -35,25 +35,6 @@ export default function TransactionReport({
   const [selectedTransactionId, setSelectedTransactionId] = useState<number | null>(null);
   const [active, setActive] = useState(false);
 
-  // useEffect(() => {
-  //   async function fetchTransactions() {
-  //     try {
-  //       if (selectedSessionId) {
-  //         const data = await getTransactionsFilter({ sessionId: selectedSessionId });
-  //         setTransactions(data);
-  //       } else {
-  //       const data = await getTransactions();
-  //       setTransactions(data);
-  //     }
-  //     } catch (err) {
-  //       console.error("Failed to fetch transactions:", err);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   }
-  //   fetchTransactions();
-  // }, [selectedSessionId]);
-
   useEffect(() => {
   async function fetchTransactions() {
     setLoading(true);
@@ -81,6 +62,7 @@ export default function TransactionReport({
       setLoading(true);
       const data = await getTransactionsFilter(filters);
       setTransactions(data);
+      setActive(false);
     } catch (err) {
       console.error("Failed to filter transactions:", err);
     } finally {

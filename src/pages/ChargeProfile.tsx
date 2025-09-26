@@ -41,6 +41,7 @@ export default function ChargeProfileList() {
       setLoading(true);
       const res = await filterChargeProfiles(filters);
       setCharges(res.data);
+      setActive(false);
     } catch (err) {
       console.error("Failed to filter charges:", err);
     } finally {

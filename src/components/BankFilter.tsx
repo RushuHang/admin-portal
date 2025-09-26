@@ -15,14 +15,14 @@ export default function BankFilter({ onApply, onClear }: Props) {
     const labelBase = "mb-1 text-sm font-medium text-gray-700";
 
     const submit = (data: FilterBank) => {
-        const parsed: FilterBank = {
-            ...data,
-            accountPaymentEnabled:
-                data.accountPaymentEnabled === "" ? undefined : data.accountPaymentEnabled === "true",
-            mobilePaymentEnabled:
-                data.mobilePaymentEnabled === "" ? undefined : data.mobilePaymentEnabled === "true",
-        };
-        onApply(parsed);
+        // const parsed: FilterBank = {
+        //     ...data,
+        //     accountPaymentEnabled:
+        //         data.accountPaymentEnabled === "" ? undefined : data.accountPaymentEnabled === "true",
+        //     mobilePaymentEnabled:
+        //         data.mobilePaymentEnabled === "" ? undefined : data.mobilePaymentEnabled === "true",
+        // };
+        onApply(data);
     };
 
     const clear = () => {
