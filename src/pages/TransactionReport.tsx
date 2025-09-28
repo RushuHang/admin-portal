@@ -2,6 +2,7 @@ import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../components/Button";
+import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import TransactionFilter from "../components/TransactionFilter";
 import { getTransactions, getTransactionsFilter } from "../services/transactionApi";
@@ -84,7 +85,8 @@ export default function TransactionReport({
   };
 
   if (loading) {
-    return <div className="p-6 text-gray-600">Loading transactions...</div>;
+    return 
+    <Loader/>
   }
 
   return (

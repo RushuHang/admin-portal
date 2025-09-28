@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { InfoCard, InfoRow } from "../components/Info";
+import Loader from "../components/Loader";
 import { getBankByCode } from "../services/bankApi";
 import type { Bank } from "../types/bank";
 import BankAccounts from "./BankAccounts";
@@ -54,7 +55,7 @@ export default function BankViewDetail() {
   }, [bankCode]);
 
   if (loading) {
-    return <div className="p-6">Loading...</div>;
+    return<Loader/>
   }
 
   if (error || !bank) {

@@ -104,6 +104,12 @@ export const Calendar: React.FC<CalendarProps> = ({
       if (direction === "today") api.today();
     }
 
+    if (direction === "today") {
+    setCurrentDate(new Date());
+    return;
+    }
+  
+
     const newDate = new Date(currentDate);
     if (currentView === "month") {
       newDate.setMonth(currentDate.getMonth() + (direction === "next" ? 1 : -1));

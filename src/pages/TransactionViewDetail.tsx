@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { InfoCard, InfoRow } from "../components/Info";
+import Loader from "../components/Loader";
 import { getJournals, getNarrations, getProperties, getTransactionById } from "../services/transactionApi";
 import type { Transaction } from "../types/transaction";
 import TransactionJournal from "./TransactionJournal";
@@ -68,7 +69,8 @@ export default function TransactionViewDetail() {
   }, [transactionId]);
 
   if (loading) {
-    return <div className="p-6">Loading...</div>;
+    return 
+    <Loader/>
   }
 
   if (error || !transaction) {

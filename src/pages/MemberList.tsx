@@ -2,6 +2,7 @@ import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../components/Button";
+import Loader from "../components/Loader";
 import MemberFilter from "../components/MemberFilter";
 import Pagination from "../components/Pagination";
 import { getMemberFilter, getMembers } from "../services/memberApi";
@@ -66,7 +67,8 @@ export default function MemberList() {
   };
 
   if (loading) {
-    return <div className="p-6 text-gray-600">Loading members...</div>;
+    return 
+    <Loader/>
   }
 
   return (

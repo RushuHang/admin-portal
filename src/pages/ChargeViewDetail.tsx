@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { InfoCard, InfoRow } from "../components/Info";
+import Loader from "../components/Loader";
 import { getChargeByCode } from "../services/chargeApi";
 import type { ChargeProfile } from "../types/charge";
 
@@ -48,7 +49,8 @@ export default function ChargeViewDetail() {
   }, [chargeCode]);
 
   if (loading) {
-    return <div className="p-6">Loading...</div>;
+    return 
+    <Loader/>
   }
 
   if (error || !charge) {

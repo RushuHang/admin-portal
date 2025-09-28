@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../components/Button";
 import ChargeFilter from "../components/ChargeFilter";
+import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import { filterChargeProfiles, getChargeProfiles } from "../services/chargeApi";
 import type { ChargeProfile } from "../types/charge";
@@ -55,7 +56,8 @@ export default function ChargeProfileList() {
   };
 
   if (loading) {
-    return <div className="p-6 text-gray-600">Loading charge profiles...</div>;
+    return 
+      <Loader/>
   }
 
   return (
