@@ -2,7 +2,7 @@ export type FilterTransaction = {
   dateRange?: string;
   fromDate?: string;
   toDate?: string;
-  client: string;
+  client?: string;
   transactionId?: number;
   clientRequestUniqueId?: string;
   networkReferenceId?: string;

@@ -33,8 +33,7 @@ export default function MemberTransactions() {
   }, [memberCode]);
 
   if (loading) {
-    return 
-    <Loader/>
+    return <Loader/>;
   }
 
   return (

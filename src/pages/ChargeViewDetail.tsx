@@ -49,8 +49,7 @@ export default function ChargeViewDetail() {
   }, [chargeCode]);
 
   if (loading) {
-    return 
-    <Loader/>
+    return <Loader/>;
   }
 
   if (error || !charge) {

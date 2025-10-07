@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../components/Button";
 import ChargeFilter from "../components/ChargeFilter";
+import EmptyState from "../components/EmptyState"; // ✅ Add this import
 import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import { filterChargeProfiles, getChargeProfiles } from "../services/chargeApi";
@@ -18,6 +19,7 @@ export default function ChargeProfileList() {
   const op = useRef<OverlayPanel>(null);
   const [charges, setCharges] = useState<ChargeProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false); // ✅ Added error state
   const [selectedChargeCode, setSelectedChargeCode] = useState<string | null>(null);
   const [active, setActive] = useState(false);
 
@@ -28,10 +30,12 @@ export default function ChargeProfileList() {
   async function fetchCharges() {
     try {
       setLoading(true);
+      setError(false);
       const res = await getChargeProfiles();
       setCharges(res.data);
     } catch (err) {
       console.error("Failed to fetch charges:", err);
+      setError(true); // ✅ Handle error state
     } finally {
       setLoading(false);
     }
@@ -40,11 +44,13 @@ export default function ChargeProfileList() {
   const handleApplyFilters = async (filters: FilterCharge) => {
     try {
       setLoading(true);
+      setError(false);
       const res = await filterChargeProfiles(filters);
       setCharges(res.data);
       setActive(false);
     } catch (err) {
       console.error("Failed to filter charges:", err);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -55,13 +61,32 @@ export default function ChargeProfileList() {
     setActive(false);
   };
 
+  const handleModifySearch = () => {
+    setActive(true);
+  };
+
+  // 🔹 Loader State
   if (loading) {
-    return 
-      <Loader/>
+    return <Loader />;
   }
 
+  // 🔹 Empty / Error State
+  if (!loading && (charges.length === 0 || error)) {
+    return (
+      <div className="p-6">
+        <EmptyState
+          type={error ? "error" : "no-data"}
+          context="charge-profile" // ✅ Important: identifies this page
+          onAction={error ? fetchCharges : handleModifySearch}
+        />
+      </div>
+    );
+  }
+
+  // 🔹 Table Data Display
   return (
     <div className="p-6">
+      {/* Filter Button */}
       <div className="flex justify-end gap-3 items-center">
         <Button
           icon={<i className={`pi pi-filter text-base ${active ? "text-primary-blue" : "text-black"}`} />}
@@ -71,14 +96,14 @@ export default function ChargeProfileList() {
         >
           Filter
         </Button>
-
       </div>
 
-      {/* Filter form */}
+      {/* Filter Form */}
       {active && (
         <ChargeFilter onApply={handleApplyFilters} onClear={handleClearFilters} />
       )}
 
+      {/* Paginated Table */}
       <Pagination data={charges} initialPageSize={10}>
         {(pagedCharges, startIdx) => (
           <div className="relative mt-5 max-h-[400px] overflow-y-auto">
@@ -111,8 +136,7 @@ export default function ChargeProfileList() {
                     <td className="px-4 py-2 border-b border-gray-200">{charge.currency}</td>
                     <td className="px-4 py-2 border-b border-gray-200 text-center">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[charge.status]
-                          }`}
+                        className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[charge.status]}`}
                       >
                         {charge.status}
                       </span>

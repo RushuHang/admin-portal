@@ -55,7 +55,7 @@ export default function BankViewDetail() {
   }, [bankCode]);
 
   if (loading) {
-    return<Loader/>
+    return <Loader/>;
   }
 
   if (error || !bank) {

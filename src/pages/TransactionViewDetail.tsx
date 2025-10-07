@@ -69,8 +69,7 @@ export default function TransactionViewDetail() {
   }, [transactionId]);
 
   if (loading) {
-    return 
-    <Loader/>
+    return <Loader/>;
   }
 
   if (error || !transaction) {
