@@ -87,6 +87,21 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
           </select>
         </div>
 
+        {dateRangeValue === "today" && (
+          <div className="flex flex-col">
+            <label className={labelBase}>Date</label>
+            <input
+              type="date"
+              className={
+                inputBase +
+                " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+              }
+              value={new Date().toISOString().split("T")[0]}
+              readOnly
+            />
+          </div>
+        )}
+
         {dateRangeValue === "custom" && (
           <>
             <div className="flex flex-col">
