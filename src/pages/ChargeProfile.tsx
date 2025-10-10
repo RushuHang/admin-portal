@@ -1,9 +1,8 @@
 import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
-import { NavLink } from "react-router-dom";
 import Button from "../components/Button";
 import ChargeFilter from "../components/ChargeFilter";
-import EmptyState from "../components/EmptyState"; // ✅ Add this import
+import EmptyState from "../components/EmptyState";
 import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import { filterChargeProfiles, getChargeProfiles } from "../services/chargeApi";
@@ -19,7 +18,7 @@ export default function ChargeProfileList() {
   const op = useRef<OverlayPanel>(null);
   const [charges, setCharges] = useState<ChargeProfile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false); // ✅ Added error state
+  const [error, setError] = useState(false);
   const [selectedChargeCode, setSelectedChargeCode] = useState<string | null>(null);
   const [active, setActive] = useState(false);
 
@@ -35,7 +34,7 @@ export default function ChargeProfileList() {
       setCharges(res.data);
     } catch (err) {
       console.error("Failed to fetch charges:", err);
-      setError(true); // ✅ Handle error state
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -61,29 +60,23 @@ export default function ChargeProfileList() {
     setActive(false);
   };
 
-  const handleModifySearch = () => {
-    setActive(true);
-  };
-
-  // 🔹 Loader State
   if (loading) {
     return <Loader />;
   }
 
-  // 🔹 Empty / Error State
-  if (!loading && (charges.length === 0 || error)) {
+  //  Empty / Error State
+  if (error) {
     return (
       <div className="p-6">
         <EmptyState
-          type={error ? "error" : "no-data"}
-          context="charge-profile" // ✅ Important: identifies this page
-          onAction={error ? fetchCharges : handleModifySearch}
+          type="error"
+          context="charge-profile"
+          onAction={fetchCharges}
         />
       </div>
     );
   }
 
-  // 🔹 Table Data Display
   return (
     <div className="p-6">
       {/* Filter Button */}
@@ -123,50 +116,78 @@ export default function ChargeProfileList() {
                   </th>
                 </tr>
               </thead>
+
               <tbody className="text-gray-600 text-sm">
-                {pagedCharges.map((charge, i) => (
-                  <tr key={charge.chargeCode} className="hover:bg-gray-50">
-                    <td className="px-4 py-2 border-b border-gray-200 text-center">
-                      {startIdx + i + 1}
-                    </td>
-                    <td className="px-4 py-2 border-b border-gray-200">{charge.chargeCode}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{charge.chargeName}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{charge.chargeDescription}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{charge.chargeType}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{charge.currency}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center">
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[charge.status]}`}
-                      >
-                        {charge.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2 border-b border-gray-200">{charge.createdDate}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-20 bg-white">
-                      <button
-                        aria-label="More options"
-                        onClick={(e) => {
-                          setSelectedChargeCode(charge.chargeCode);
-                          op.current?.toggle(e);
-                        }}
-                        className="p-1 hover:bg-gray-100 rounded"
-                      >
-                        <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
-                      </button>
-                      <OverlayPanel ref={op} showCloseIcon={false} dismissable className="p-0">
-                        {selectedChargeCode && (
-                          <NavLink
-                            to={`/charge/${selectedChargeCode}`}
-                            onClick={() => op.current?.hide()}
-                            className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            View Detail
-                          </NavLink>
-                        )}
-                      </OverlayPanel>
+                {pagedCharges.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={9}
+                      className="text-center py-10 text-gray-500 italic border-b border-gray-200"
+                    >
+                      No charge profiles found for your filter.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  pagedCharges.map((charge, i) => (
+                    <tr key={charge.chargeCode} className="hover:bg-gray-50">
+                      <td className="px-4 py-2 border-b border-gray-200 text-center">
+                        {startIdx + i + 1}
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200">
+                        {charge.chargeCode}
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200">
+                        {charge.chargeName}
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200">
+                        {charge.chargeDescription}
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200">
+                        {charge.chargeType}
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200">
+                        {charge.currency}
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-center">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[charge.status]}`}
+                        >
+                          {charge.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200">
+                        {charge.createdDate}
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-20 bg-white">
+                        <button
+                          aria-label="More options"
+                          onClick={(e) => {
+                            setSelectedChargeCode(charge.chargeCode);
+                            op.current?.toggle(e);
+                          }}
+                          className="p-1 hover:bg-gray-100 rounded"
+                        >
+                          <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
+                        </button>
+                        <OverlayPanel
+                          ref={op}
+                          showCloseIcon={false}
+                          dismissable
+                          className="p-0"
+                        >
+                          {selectedChargeCode && (
+                            <button
+                              onClick={() => op.current?.hide()}
+                              className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                              View Detail
+                            </button>
+                          )}
+                        </OverlayPanel>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

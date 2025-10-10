@@ -2,7 +2,7 @@ import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../components/Button";
-import EmptyState from "../components/EmptyState"; // ✅ added
+import EmptyState from "../components/EmptyState";
 import Loader from "../components/Loader";
 import MemberFilter from "../components/MemberFilter";
 import Pagination from "../components/Pagination";
@@ -22,10 +22,9 @@ export default function MemberList() {
   const [loading, setLoading] = useState(true);
   const [selectedMemberCode, setSelectedMemberCode] = useState<string | null>(null);
   const [active, setActive] = useState(false);
-  const [error, setError] = useState(false); // ✅ added error handling
+  const [error, setError] = useState(false);
   const op = useRef<OverlayPanel>(null);
 
-  // Fetch members on mount
   useEffect(() => {
     fetchMembers();
   }, []);
@@ -44,7 +43,6 @@ export default function MemberList() {
     }
   }
 
-  // Apply filters
   const handleApplyFilters = async (filters: MemberFilterValues) => {
     try {
       setLoading(true);
@@ -66,18 +64,17 @@ export default function MemberList() {
     setActive(false);
   };
 
-  // 🧩 Handle loading or empty/error state
   if (loading) {
     return <Loader />;
   }
 
-  if (!loading && (members.length === 0 || error)) {
+  if (error) {
     return (
       <div className="p-6">
         <EmptyState
-          type={error ? "error" : "no-data"}
-          context="member-list" // ✅ this defines which message to show
-          onAction={error ? () => window.location.reload() : handleClearFilters}
+          type="error"
+          context="member-list"
+          onAction={fetchMembers}
         />
       </div>
     );
@@ -101,7 +98,6 @@ export default function MemberList() {
         <MemberFilter onApply={handleApplyFilters} onClear={handleClearFilters} />
       )}
 
-      {/* Members table */}
       <Pagination data={members} initialPageSize={10}>
         {(pagedMembers, startIdx) => (
           <div className="relative mt-5 max-h-[500px] overflow-y-auto">
@@ -131,53 +127,61 @@ export default function MemberList() {
               </thead>
 
               <tbody className="text-gray-600 text-sm">
-                {pagedMembers.map((member, i) => (
-                  <tr key={member.memberCode} className="hover:bg-gray-50">
-                    <td className="px-4 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap">
-                      {new Date(member.created).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.memberName}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.memberCode}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.memberContactNumber?.toString()}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.memberAddress}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                          member.status === "ACTIVE"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-red-100 text-red-700"
-                        }`}
-                      >
-                        {member.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.chargeCategory}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.allowedPaymentCategory}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.allowedPaymentTypes}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.accountValidationEnabled ? "Yes" : "No"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.fundTransferEnabled ? "Yes" : "No"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.isDebitBypass ? "Yes" : "No"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.twoStepPaymentEnabled ? "Yes" : "No"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.isAccountPaymentEnabled ? "Yes" : "No"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.isMobilePaymentEnabled ? "Yes" : "No"}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">{member.maskValidationResponse}</td>
-                    <td className="px-4 py-2 border-b border-gray-200">
-                      {member.isTechnicalMember !== null ? (member.isTechnicalMember ? "Yes" : "No") : "—"}
-                    </td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 bg-white">
-                      <button
-                        onClick={(e) => {
-                          setSelectedMemberCode(member.memberCode);
-                          op.current?.toggle(e);
-                        }}
-                        className="p-1 hover:bg-gray-100 rounded"
-                      >
-                        <i className="pi pi-ellipsis-v text-gray-800"></i>
-                      </button>
+                {pagedMembers.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={19}
+                      className="text-center py-10 text-gray-500 italic border-b border-gray-200"
+                    >
+                      No members found for your filter.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  pagedMembers.map((member, i) => (
+                    <tr key={member.memberCode} className="hover:bg-gray-50">
+                      <td className="px-4 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap">
+                        {new Date(member.created).toLocaleString()}
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.memberName}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.memberCode}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.memberContactNumber?.toString()}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.memberAddress}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-semibold ${member.status === "ACTIVE" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                            }`}
+                        >
+                          {member.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.chargeCategory}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.allowedPaymentCategory}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.allowedPaymentTypes}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.accountValidationEnabled ? "Yes" : "No"}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.fundTransferEnabled ? "Yes" : "No"}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.isDebitBypass ? "Yes" : "No"}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.twoStepPaymentEnabled ? "Yes" : "No"}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.isAccountPaymentEnabled ? "Yes" : "No"}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.isMobilePaymentEnabled ? "Yes" : "No"}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">{member.maskValidationResponse}</td>
+                      <td className="px-4 py-2 border-b border-gray-200">
+                        {member.isTechnicalMember !== null ? (member.isTechnicalMember ? "Yes" : "No") : "—"}
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 bg-white">
+                        <button
+                          onClick={(e) => {
+                            setSelectedMemberCode(member.memberCode);
+                            op.current?.toggle(e);
+                          }}
+                          className="p-1 hover:bg-gray-100 rounded"
+                        >
+                          <i className="pi pi-ellipsis-v text-gray-800"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
 
@@ -195,6 +199,7 @@ export default function MemberList() {
           </div>
         )}
       </Pagination>
+
     </div>
   );
 }

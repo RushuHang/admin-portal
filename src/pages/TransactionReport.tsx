@@ -2,7 +2,7 @@ import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../components/Button";
-import EmptyState from "../components/EmptyState";
+// import EmptyState from "../components/EmptyState";
 import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import TransactionFilter from "../components/TransactionFilter";
@@ -34,14 +34,14 @@ export default function TransactionReport({
   const op = useRef<OverlayPanel>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  // const [error, setError] = useState(false);
   const [selectedTransactionId, setSelectedTransactionId] = useState<number | null>(null);
   const [active, setActive] = useState(false);
 
   useEffect(() => {
     async function fetchTransactions() {
       setLoading(true);
-      setError(false);
+      // setError(false);
       try {
         if (selectedSessionId) {
           const data = await getTransactionsFilter({ sessionId: Number(selectedSessionId) });
@@ -53,7 +53,7 @@ export default function TransactionReport({
         }
       } catch (err) {
         console.error("Failed to fetch transactions:", err);
-        setError(true);
+        // setError(true);
       } finally {
         setLoading(false);
       }
@@ -64,13 +64,13 @@ export default function TransactionReport({
   const handleApplyFilters = async (filters: FilterTransaction) => {
     try {
       setLoading(true);
-      setError(false);
+      // setError(false);
       const data = await getTransactionsFilter(filters);
       setTransactions(data);
       setActive(false);
     } catch (err) {
       console.error("Failed to filter transactions:", err);
-      setError(true);
+      // setError(true);
     } finally {
       setLoading(false);
     }
@@ -79,21 +79,21 @@ export default function TransactionReport({
   const handleClearFilters = async () => {
     try {
       setLoading(true);
-      setError(false);
+      // setError(false);
       const data = await getTransactions();
       setTransactions(data);
       setActive(false);
     } catch (err) {
       console.error("Failed to reset transactions:", err);
-      setError(true);
+      // setError(true);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleModifySearch = () => {
-    setActive(true);
-  };
+  // const handleModifySearch = () => {
+  //   setActive(true);
+  // };
 
   if (loading) {
     return (
@@ -102,17 +102,17 @@ export default function TransactionReport({
   }
 
   // Empty / Error state
-  if (!loading && (transactions.length === 0 || error)) {
-    return (
-      <div className="p-6">
-        <EmptyState
-          type={error ? "error" : "no-data"}
-          context="transactions"
-          onAction={error ? () => window.location.reload() : handleModifySearch}
-        />
-      </div>
-    );
-  }
+  // if (!loading && (transactions.length === 0 || error)) {
+  //   return (
+  //     <div className="p-6">
+  //       <EmptyState
+  //         type={error ? "error" : "no-data"}
+  //         context="transactions"
+  //         onAction={error ? () => window.location.reload() : handleModifySearch}
+  //       />
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="p-6">

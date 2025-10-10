@@ -15,7 +15,6 @@ const statusClasses: Record<string, string> = {
   INACTIVE: "bg-red-100 text-red-700",
 };
 
-// Normalize boolean/string filters
 const normalizeFilters = (filters: Partial<FilterBank>): Partial<FilterBank> => {
   return {
     ...filters,
@@ -46,19 +45,22 @@ export default function BankDetail() {
   const [active, setActive] = useState(false);
 
   useEffect(() => {
-    async function fetchBanks() {
-      try {
-        const res = await getBanks();
-        setBanks(res.data);
-      } catch (err) {
-        console.error("Failed to fetch banks:", err);
-        setError(true);
-      } finally {
-        setLoading(false);
-      }
-    }
     fetchBanks();
   }, []);
+
+  async function fetchBanks() {
+    try {
+      setLoading(true);
+      setError(false);
+      const res = await getBanks();
+      setBanks(res.data);
+    } catch (err) {
+      console.error("Failed to fetch banks:", err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const handleApplyFilters = async (filters: FilterBank) => {
     try {
@@ -68,7 +70,6 @@ export default function BankDetail() {
       const cleaned = cleanFilters(filters);
       const normalized = normalizeFilters(cleaned);
 
-      console.log("✅ Sending filters to API:", normalized);
       const res = await filterBanks(normalized as FilterBank);
       setBanks(res.data);
       setActive(false);
@@ -95,23 +96,18 @@ export default function BankDetail() {
     }
   };
 
-  const handleModifySearch = () => {
-    setActive(true);
-  };
-
   const yesNo = (val: boolean) => (val ? "Yes" : "No");
 
-  // 🔹 Loading State
   if (loading) return <Loader />;
 
-  // 🔹 Empty / Error State
-  if (!loading && (banks.length === 0 || error)) {
+  // Empty / Error State
+  if (error) {
     return (
       <div className="p-6">
         <EmptyState
-          type={error ? "error" : "no-data"}
+          type="error"
           context="banks"
-          onAction={error ? () => window.location.reload() : handleModifySearch}
+          onAction={fetchBanks}
         />
       </div>
     );
@@ -124,9 +120,8 @@ export default function BankDetail() {
         <Button
           icon={
             <i
-              className={`pi pi-filter text-base ${
-                active ? "text-primary-blue" : "text-black"
-              }`}
+              className={`pi pi-filter text-base ${active ? "text-primary-blue" : "text-black"
+                }`}
             />
           }
           onClick={() => setActive(!active)}
@@ -141,7 +136,6 @@ export default function BankDetail() {
         <BankFilter onApply={handleApplyFilters} onClear={handleClearFilters} />
       )}
 
-      {/* Table */}
       <Pagination data={banks} initialPageSize={10}>
         {(pagedBanks, startIdx) => (
           <div className="relative mt-5 max-h-[400px] overflow-y-auto">
@@ -167,52 +161,64 @@ export default function BankDetail() {
                 </tr>
               </thead>
               <tbody className="text-gray-600 text-sm">
-                {pagedBanks.map((bank, i) => (
-                  <tr key={bank.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.bankCode}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{bank.bankName}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.commissionAccountNumber}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.defaultBranchCode}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center">
-                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[bank.status]}`}>
-                        {bank.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.swiftCode}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.paymentProcessor}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center">{yesNo(bank.accountPaymentEnabled)}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center">{yesNo(bank.mobilePaymentEnabled)}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{bank.accountValidationUrl}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationUsername}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationPassword}</td>
-                    <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-20 w-[160px] min-w-[160px] bg-white">
-                      <button
-                        aria-label="More options"
-                        onClick={(e) => {
-                          setSelectedBankCode(bank.bankCode);
-                          op.current?.toggle(e);
-                        }}
-                        className="p-1 hover:bg-gray-100 rounded"
-                      >
-                        <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
-                      </button>
-
-                      <OverlayPanel ref={op} showCloseIcon={false} dismissable className="p-0">
-                        {selectedBankCode && (
-                          <NavLink
-                            to={`/banks/${selectedBankCode}`}
-                            onClick={() => op.current?.hide()}
-                            className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            View Detail
-                          </NavLink>
-                        )}
-                      </OverlayPanel>
+                {pagedBanks.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={14}
+                      className="text-start px-120 py-10 text-gray-500 italic border-b border-gray-200"
+                    >
+                      No banks found for your filter.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  pagedBanks.map((bank, i) => (
+                    <tr key={bank.id} className="hover:bg-gray-50">
+                      <td className="px-4 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.bankCode}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{bank.bankName}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.commissionAccountNumber}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.defaultBranchCode}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-center">
+                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[bank.status]}`}>
+                          {bank.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.swiftCode}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.paymentProcessor}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-center">{yesNo(bank.accountPaymentEnabled)}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-center">{yesNo(bank.mobilePaymentEnabled)}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{bank.accountValidationUrl}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationUsername}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{bank.accountValidationPassword}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-20 w-[160px] min-w-[160px] bg-white">
+                        <button
+                          aria-label="More options"
+                          onClick={(e) => {
+                            setSelectedBankCode(bank.bankCode);
+                            op.current?.toggle(e);
+                          }}
+                          className="p-1 hover:bg-gray-100 rounded"
+                        >
+                          <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
+                        </button>
+
+                        <OverlayPanel ref={op} showCloseIcon={false} dismissable className="p-0">
+                          {selectedBankCode && (
+                            <NavLink
+                              to={`/banks/${selectedBankCode}`}
+                              onClick={() => op.current?.hide()}
+                              className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                              View Detail
+                            </NavLink>
+                          )}
+                        </OverlayPanel>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
+
             </table>
           </div>
         )}
