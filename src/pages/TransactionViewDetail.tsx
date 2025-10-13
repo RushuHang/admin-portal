@@ -1,3 +1,4 @@
+import { FileText, List, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { InfoCard, InfoRow } from "../components/Info";
@@ -6,12 +7,15 @@ import { getJournals, getNarrations, getProperties, getTransactionById } from ".
 import type { Transaction } from "../types/transaction";
 import TransactionJournal from "./TransactionJournal";
 import TransactionNarration from "./TransactionNarration";
+import TransactionOverview from "./TransactionOverview";
 import TransactionProperties from "./TransactionProperties";
+
 
 const statusClasses: Record<string, string> = {
   SUCCESS: "bg-green-100 text-green-700 border-green-200",
   PENDING: "bg-yellow-100 text-yellow-700 border-yellow-200",
   FAILED: "bg-red-100 text-red-700 border-red-200",
+  REVERSED: "bg-gray-100 text-gray-800 border-gray-200"
 };
 
 const statusIcons: Record<string, React.ReactNode> = {
@@ -48,7 +52,7 @@ export default function TransactionViewDetail() {
       try {
         const data = await getTransactionById(Number(transactionId));
         setTransaction(data);
-          const [journals, narrations, properties] = await Promise.all([
+        const [journals, narrations, properties] = await Promise.all([
           getJournals(Number(transactionId)),
           getNarrations(Number(transactionId)),
           getProperties(Number(transactionId)),
@@ -69,7 +73,7 @@ export default function TransactionViewDetail() {
   }, [transactionId]);
 
   if (loading) {
-    return <Loader/>;
+    return <Loader />;
   }
 
   if (error || !transaction) {
@@ -126,10 +130,9 @@ export default function TransactionViewDetail() {
                   {new Date(transaction.transactionDate).toLocaleDateString()}
                 </span>
                 <span
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${
-                    statusClasses[transaction.paymentStatus] ||
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${statusClasses[transaction.paymentStatus] ||
                     "bg-gray-100 text-gray-700 border-gray-200"
-                  }`}
+                    }`}
                 >
                   {statusIcons[transaction.paymentStatus]}
                   <span className="ml-1">{transaction.paymentStatus}</span>
@@ -238,57 +241,45 @@ export default function TransactionViewDetail() {
 
         {/* Summary Cards */}
         <div className="mt-6">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Transaction Journal */}
-              <div
-                onClick={() =>
-                  setActiveSection(activeSection === "journal" ? null : "journal")
-                }
-                className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
-              >
-                <h4 className="font-medium text-gray-900">Transaction Journal</h4>
-                <p className="text-sm text-gray-600">
-                {journalCount > 0
-                  ? `${journalCount} journal${journalCount > 1 ? "s" : ""} configured`
-                  : "No journals"}
-              </p>
-              </div>
+          <div className="bg-gray-200 rounded-lg flex justify-between items-center px-2 py-2 space-x-2 md:space-x-4 overflow-x-auto">
+            {[
+              { id: "overview", label: "Overview", icon: FileText },
+              { id: "journal", label: "Transaction Logs", icon: List },
+              { id: "narration", label: "Narrations", icon: FileText },
+              { id: "properties", label: "Properties", icon: Settings },
+            ].map((tab) => {
+              const isActive = activeSection === tab.id;
+              const Icon = tab.icon;
 
-              {/* Narration */}
-              <div
-                onClick={() =>
-                  setActiveSection(activeSection === "narration" ? null : "narration")
-                }
-                className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
-              >
-                <h4 className="font-medium text-gray-900">Narration</h4>
-                <p className="text-sm text-gray-600">
-                {narrationCount > 0
-                  ? `${narrationCount} narration${narrationCount > 1 ? "s" : ""} configured`
-                  : "No narrations"}
-              </p>
-              </div>
-
-              {/* Properties */}
-              <div
-                onClick={() =>
-                  setActiveSection(activeSection === "properties" ? null : "properties")
-                }
-                className="cursor-pointer p-4 rounded-lg border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
-              >
-                <h4 className="font-medium text-gray-900">Properties</h4>
-                <p className="text-sm text-gray-600">
-                {propertyCount > 0
-                  ? `${propertyCount} propert${propertyCount > 1 ? "ies" : "y"} configured`
-                  : "No properties"}
-              </p>
-              </div>
-            </div>
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() =>
+                    setActiveSection(isActive ? null : tab.id)
+                  }
+                  className={`flex items-center px-4 py-2 text-sm font-medium rounded-md transition-all duration-200
+            ${isActive
+                      ? "bg-white text-gray-900 shadow-sm border border-gray-200  "
+                      : "text-gray-600 hover:text-gray-900"
+                    }`}
+                >
+                  <Icon
+                    size={16}
+                    className={`${isActive ? "text-gray-700" : "text-gray-500"
+                      }`}
+                  />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
+
         {/* Sections */}
+        {activeSection === "overview" && (
+          <TransactionOverview />
+        )}
         {activeSection === "journal" && (
           <TransactionJournal transactionId={transaction.transactionId} />
         )}

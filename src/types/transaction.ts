@@ -1,4 +1,3 @@
-
 export interface ApiEnvelope<T> {
   success: boolean;
   message: string;
@@ -7,7 +6,7 @@ export interface ApiEnvelope<T> {
   total?: number;
 }
 
-export type PaymentStatus = "PENDING" | "SUCCESS" | "FAILED" | string;
+export type PaymentStatus = "PENDING" | "SUCCESS" | "FAILED" | "REVERSED" | string;
 
 export interface Transaction {
   transactionId: number;
@@ -72,6 +71,41 @@ export interface Journal {
   narrationTwo: string | null;
   narrationThree: string | null;
   status: string;
+}
+
+ export interface TransactionData {
+  transactionInfo: {
+    transactionId: string;
+    memberTransactionId: string;
+    networkReferenceId: string;
+    sessionId: string;
+    clientName: string;
+    transactionDate: string;
+  };
+  debtorInfo: {
+    bankName: string;
+    accountNumber: string;
+    accountName: string;
+    debitStatus: 'Success' | 'Failed' | 'Pending';
+  };
+  creditorInfo: {
+    bankName: string;
+    accountNumber: string;
+    accountName: string;
+    creditStatus: 'Success' | 'Failed' | 'Pending';
+  };
+  amountDetails: {
+    transactionAmount: number;
+    chargeAmount: number;
+    taxAmount: number;
+    totalAmount: number;
+  };
+  cbsMessages: {
+    debit: string;
+    credit: string;
+  };
+  overallStatus: 'Success' | 'Failed' | 'Pending';
+  currency: string;
 }
 
 
