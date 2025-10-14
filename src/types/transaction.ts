@@ -11,29 +11,41 @@ export type PaymentStatus = "PENDING" | "SUCCESS" | "FAILED" | "REVERSED" | stri
 export interface Transaction {
   transactionId: number;
   transactionDate: string;
-  clientRequestUniqueId: string;
-  creditBankAccountNumber: string;
-  debitBankAccountNumber: string;
-  currency: string;
-  transactionAmount: number;
-  feeAmount: number | null;
-  customerRemarks: string | null;
-  paymentStatus: PaymentStatus;
-  sessionId: string | null;
-  paymentProcessor: string | null;
-  payerMobileNumber: string | null;
-  paymentInstrumentType: string | null;
+  memberTransactionId: string;
+  amount: number;
   creditorBankName: string;
   creditorBankCode: string | number;
   debtorBankName: string;
   debtorBankCode: string | number;
-  memberName: string | null;
+  chargeAmount: number;
+  debitStatus:PaymentStatus;
+  creditStatus:PaymentStatus;
+  clientName: string | null;
   memberCode: string | null;
-  categoryName: string | null;
-  categoryCode: string | null;
+  overallStatus: PaymentStatus;
+  // creditBankAccountNumber: string;
+  // debitBankAccountNumber: string;
+  currency: string;
+  // feeAmount: number | null;
+  // customerRemarks: string | null;
+  // paymentStatus: PaymentStatus;
+  // sessionId: string | null;
+  // paymentProcessor: string | null;
+  // payerMobileNumber: string | null;
+  // paymentInstrumentType: string | null;
+  // categoryName: string | null;
+  // categoryCode: string | null;
   journal?: Journal[];
   narration?: Narration[];
   properties?: Property[];
+}
+
+export interface PaginatedResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
 }
 
 export interface Narration {

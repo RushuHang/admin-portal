@@ -17,7 +17,7 @@ export default function TransactionJournal({ transactionId }: { transactionId: n
       .finally(() => setLoading(false));
   }, [transactionId]);
 
-  if (loading) return <div className="p-6">Loading journals...</div>;
+  if (loading) return null;
   if (!journals.length) return null;
 
   // Dynamically generate headers from first record

@@ -1,14 +1,14 @@
-import { OverlayPanel } from "primereact/overlaypanel";
-import { useEffect, useRef, useState } from "react";
-import { NavLink } from "react-router-dom";
+// import { OverlayPanel } from "primereact/overlaypanel";
+import { useEffect, useState } from "react";
 import Button from "../components/Button";
 // import EmptyState from "../components/EmptyState";
 import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import TransactionFilter from "../components/TransactionFilter";
-import { getTransactions, getTransactionsFilter } from "../services/transactionApi";
+import { getTransactionById, getTransactions, getTransactionsFilter } from "../services/transactionApi";
 import type { FilterTransaction } from "../types/FilterTransaction";
 import type { Transaction } from "../types/transaction";
+import TransactionViewDetail from "./TransactionViewDetail";
 
 const formatNPR = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -31,12 +31,15 @@ export default function TransactionReport({
   selectedFromDate?: string | null;
   selectedToDate?: string | null;
 }) {
-  const op = useRef<OverlayPanel>(null);
+  // const op = useRef<OverlayPanel>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   // const [error, setError] = useState(false);
   const [selectedTransactionId, setSelectedTransactionId] = useState<number | null>(null);
+  const [selectedTransactionDetail, setSelectedTransactionDetail] = useState<Transaction | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [active, setActive] = useState(false);
+
 
   useEffect(() => {
     async function fetchTransactions() {
@@ -91,13 +94,37 @@ export default function TransactionReport({
     }
   };
 
+  const handleCloseDetail = () => {
+        setSelectedTransactionId(null);
+        setSelectedTransactionDetail(null);
+      };
+
+  const handleRowClick = async (transactionId: number) => {
+    if (selectedTransactionId === transactionId) {
+      // Collapse if clicking the same row again
+      handleCloseDetail();
+      return;
+    }
+
+    setSelectedTransactionId(transactionId);
+    setDetailLoading(true);
+    try {
+      const data = await getTransactionById(transactionId);
+      setSelectedTransactionDetail(data);
+    } catch (err) {
+      console.error("Failed to fetch transaction detail:", err);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
   // const handleModifySearch = () => {
   //   setActive(true);
   // };
 
   if (loading) {
     return (
-      <Loader/>
+      <Loader />
     );
   }
 
@@ -115,9 +142,10 @@ export default function TransactionReport({
   // }
 
   return (
-    <div className="p-6">
+    <div className="py-4 px-2 space-y-6">
       {/* Filter Toggle */}
-      <div className="flex justify-end gap-3 items-center">
+      <div className="flex justify-between gap-3 items-center">
+        <h1 className="text-3xl font-bold text-slate-900">Transaction Reports</h1>
         <Button
           icon={<i className={`pi pi-filter text-base ${active ? "text-primary-blue" : "text-black"}`} />}
           onClick={() => setActive(!active)}
@@ -139,108 +167,106 @@ export default function TransactionReport({
       )}
 
       {/* Table */}
-          <Pagination data={transactions} initialPageSize={10}>
-          {(pagedTransactions, startIdx) => (
-            <div className="relative mt-5 max-h-[400px] overflow-y-auto">
-              <table className="min-w-full border bg-white border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
-                <thead className="text-gray-700 uppercase text-sm whitespace-nowrap">
-                  <tr>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0 z-10 text-center w-[50px]">S.N.</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Transaction Date</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Client Request Unique Id</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Category Name</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Category Code</th>
-                    {/* <th className="px-4 py-2 bg-gray-200 sticky top-0">Currency</th> */}
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Transaction Amount</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Fee Amount</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Payment Status</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Session Id</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Customer Remarks</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Debtor Bank</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Debit Bank Account Number</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Creditor Bank</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Credit Bank Account Number</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Member Name</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Member Code</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Payment Processor</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Payer Mobile Number</th>
-                    <th className="px-4 py-2 bg-gray-200 sticky top-0">Payment Instrument Type</th>
-                    <th className="px-4 py-2 sticky right-0 top-0 bg-gray-200 z-40 w-[160px] min-w-[160px] shadow-[inset_8px_0_8px_-8px_rgba(0,0,0,0.1)]">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="text-gray-600 text-sm">
-                  {pagedTransactions.map((transaction, i) => (
-                    <tr key={transaction.transactionId} className="hover:bg-gray-50">
+      <Pagination data={transactions} initialPageSize={10}>
+        {(pagedTransactions, startIdx) => (
+          <div className="relative mt-5 overflow-y-auto">
+            <table className="min-w-full border bg-white border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
+              <thead className="text-gray-700 uppercase text-sm ">
+                <tr>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0 z-10 text-center w-[50px]">S.N.</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Transaction Date</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Client Name</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Member Transaction Id</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Amount</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Charge Amount</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Debtor Bank</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Creditor Bank</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Debit Status</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Credit Status</th>
+                  <th className="px-4 py-2 bg-gray-200 sticky top-0">Overall</th>
+                </tr>
+              </thead>
+
+              <tbody className="text-gray-600 text-sm">
+                {pagedTransactions.map((transaction, i) => (
+                  <>
+                    <tr
+                      key={transaction.transactionId}
+                      onClick={() => handleRowClick(transaction.transactionId)}
+                      className={`hover:bg-gray-50 cursor-pointer ${selectedTransactionId === transaction.transactionId ? "bg-blue-50 border-l-4 border-blue-500" : ""
+                        }`}
+                    >
                       <td className="px-4 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">
                         {new Date(transaction.transactionDate).toLocaleString()}
                       </td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.clientRequestUniqueId}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 whitespace-nowrap text-left">{transaction.categoryName ?? "-"}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.categoryCode ?? "-"}</td>
-                      {/* <td className="px-4 py-2 border-b border-gray-200 text-left"></td> */}
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.clientName}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.memberTransactionId}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.amount}</td>
                       <td className="px-4 py-2 border-b border-gray-200 text-right">
                         <span>{transaction.currency}</span>
-                        <span className="p-1.5">{formatNPR(transaction.transactionAmount)}</span>
+                        <span className="p-1.5">{formatNPR(transaction.chargeAmount)}</span>
                       </td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-right">
-                        {transaction.feeAmount == null ? "—" : formatNPR(transaction.feeAmount)}
-                      </td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-center">
-                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.paymentStatus]}`}>
-                          {transaction.paymentStatus}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.sessionId}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.customerRemarks ?? "—"}</td>
                       <td className="px-4 py-2 border-b border-gray-200 text-left">
-                        <div className="whitespace-nowrap">{transaction.debtorBankName}</div>
+                        <div className="">{transaction.debtorBankName}</div>
                         <div>({transaction.debtorBankCode})</div>
                       </td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.debitBankAccountNumber}</td>
                       <td className="px-4 py-2 border-b border-gray-200 text-left">
-                        <div className="whitespace-nowrap">{transaction.creditorBankName}</div>
+                        <div className="">{transaction.creditorBankName}</div>
                         <div>({transaction.creditorBankCode})</div>
                       </td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.creditBankAccountNumber}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.memberName ?? "—"}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.memberCode ?? "—"}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.paymentProcessor ?? "—"}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.payerMobileNumber ?? "—"}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.paymentInstrumentType ?? "—"}</td>
-                      <td className="px-4 py-2 border-b border-gray-200 text-center sticky right-0 z-20 w-[160px] min-w-[160px] bg-white">
-                        <button
-                          aria-label="More options"
-                          onClick={(e) => {
-                            setSelectedTransactionId(transaction.transactionId);
-                            op.current?.toggle(e);
-                          }}
-                          className="p-1 hover:bg-gray-100 rounded"
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.debitStatus}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">{transaction.creditStatus}</td>
+                      <td className="px-4 py-2 border-b border-gray-200 text-left">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.overallStatus] || "bg-gray-100 text-gray-700"
+                            }`}
                         >
-                          <i className="pi pi-ellipsis-v text-[15px] text-gray-800"></i>
-                        </button>
-
-                        <OverlayPanel ref={op} showCloseIcon={false} dismissable className="p-0">
-                          {selectedTransactionId && (
-                            <NavLink
-                              to={`/transactions/${selectedTransactionId}`}
-                              onClick={() => op.current?.hide()}
-                              className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                            >
-                              View Detail
-                            </NavLink>
-                          )}
-                        </OverlayPanel>
+                          {transaction.overallStatus}
+                        </span>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Pagination>
+
+                    {/* Expandable Detail Row */}
+                    {selectedTransactionId === transaction.transactionId && (
+                      <tr key={`detail-${transaction.transactionId}`}>
+                        <td colSpan={19} className="bg-gray-50 border-b border-gray-200 p-0">
+                          {detailLoading ? (
+                            <div className="flex justify-center items-center p-6">
+                              <Loader />
+                            </div>
+                          ) : selectedTransactionDetail ? (
+                            <div className="p-6 bg-white border-l-4 border-blue-500">
+                              <div className="flex justify-between items-center mb-4">
+                                <h3 className="text-lg font-semibold text-gray-800">
+                                  Transaction Details
+                                </h3>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedTransactionId(null);
+                                    setSelectedTransactionDetail(null);
+                                  }}
+                                  className="text-gray-500 hover:text-gray-800 p-2 hover:bg-gray-100 rounded"
+                                >
+                                  <i className="pi pi-times text-sm"></i>
+                                </button>
+                              </div>
+                              <TransactionViewDetail transaction={selectedTransactionDetail} onClose={handleCloseDetail} />
+                            </div>
+                          ) : (
+                            <div className="text-gray-500 p-6 text-center">No detail found.</div>
+                          )}
+                        </td>
+                      </tr>
+                    )}
+                  </>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Pagination>
     </div>
   );
 }

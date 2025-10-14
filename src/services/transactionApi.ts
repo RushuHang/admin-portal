@@ -27,10 +27,17 @@ export async function getTransactionById(id: number): Promise<Transaction> {
 }
 
 // Get all transactions
-export async function getTransactions(): Promise<Transaction[]> {
-  const res = await api.get<ApiEnvelope<Transaction[]>>("/transaction");
+// export async function getTransactions(): Promise<Transaction[]> {
+//   const res = await api.post<ApiEnvelope<Transaction[]>>("/transaction");
+//   return res.data.data;
+// }
+export async function getTransactions(page = 1, pageSize = 10): Promise<Transaction[]> {
+  const res = await api.post<ApiEnvelope<Transaction[]>>(
+    `/transaction?page=${page}&pageSize=${pageSize}`
+  );
   return res.data.data;
 }
+
 
 //for Journals, Narrations and Properties
 function removeFields<T, K extends keyof T>(obj: T, fields: K[]): Omit<T, K> {

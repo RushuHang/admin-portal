@@ -1,4 +1,6 @@
 export type FilterTransaction = {
+  page?: number;
+  pageSize?: number;
   dateRange?: string;
   fromDate?: string;
   toDate?: string;
@@ -24,6 +26,7 @@ export type FilterTransaction = {
   payerMobileNumber?: string;
   paymentInstrumentType?: string;
   sessionId?: string | number;
+  status?: string;
 
   // Amounts
   transactionAmount?: number;
