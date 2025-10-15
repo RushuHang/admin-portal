@@ -23,6 +23,7 @@ export default function MemberList() {
   const [selectedMemberCode, setSelectedMemberCode] = useState<string | null>(null);
   const [active, setActive] = useState(false);
   const [error, setError] = useState(false);
+  const [currentFilters, setCurrentFilters] = useState<MemberFilterValues>({});
   const op = useRef<OverlayPanel>(null);
 
   useEffect(() => {
@@ -48,6 +49,7 @@ export default function MemberList() {
       setLoading(true);
       const data = await getMemberFilter(filters);
       setMembers(data);
+      setCurrentFilters(filters); 
       setError(false);
       setActive(false);
     } catch (err) {
@@ -61,6 +63,7 @@ export default function MemberList() {
   // Clear filters
   const handleClearFilters = async () => {
     await fetchMembers();
+    setCurrentFilters({}); 
     setActive(false);
   };
 
@@ -94,8 +97,13 @@ export default function MemberList() {
       </div>
 
       {/* Member filter */}
-      {active && (
-        <MemberFilter onApply={handleApplyFilters} onClear={handleClearFilters} />
+       {active && (
+        <MemberFilter 
+          onApply={handleApplyFilters} 
+          onClear={handleClearFilters}
+          onClose={() => setActive(false)}
+          defaultValues={currentFilters}
+        />
       )}
 
       <Pagination data={members} initialPageSize={10}>

@@ -43,10 +43,11 @@ export default function BankDetail() {
   const [error, setError] = useState(false);
   const [selectedBankCode, setSelectedBankCode] = useState<string | null>(null);
   const [active, setActive] = useState(false);
+  const [currentFilters, setCurrentFilters] = useState<Partial<FilterBank>>({}); 
 
   useEffect(() => {
     fetchBanks();
-  }, []);
+  }, []); 
 
   async function fetchBanks() {
     try {
@@ -72,6 +73,7 @@ export default function BankDetail() {
 
       const res = await filterBanks(normalized as FilterBank);
       setBanks(res.data);
+      setCurrentFilters(filters); 
       setActive(false);
     } catch (err) {
       console.error("Failed to filter banks:", err);
@@ -87,6 +89,7 @@ export default function BankDetail() {
       setError(false);
       const res = await getBanks();
       setBanks(res.data);
+      setCurrentFilters({});
       setActive(false);
     } catch (err) {
       console.error("Failed to reset banks:", err);
@@ -115,13 +118,14 @@ export default function BankDetail() {
 
   return (
     <div className="p-6">
-      {/* Filter Toggle */}
-      <div className="flex justify-end gap-3 items-center">
+       {/* Filter Toggle */}
+       <div className="flex justify-end gap-3 items-center">
         <Button
           icon={
             <i
-              className={`pi pi-filter text-base ${active ? "text-primary-blue" : "text-black"
-                }`}
+              className={`pi pi-filter text-base ${
+                active ? "text-primary-blue" : "text-black"
+              }`}
             />
           }
           onClick={() => setActive(!active)}
@@ -133,7 +137,9 @@ export default function BankDetail() {
       </div>
 
       {active && (
-        <BankFilter onApply={handleApplyFilters} onClear={handleClearFilters} />
+        <BankFilter onApply={handleApplyFilters} onClear={handleClearFilters} 
+          onClose={() => setActive(false)} defaultValues={currentFilters}
+        />
       )}
 
       <Pagination data={banks} initialPageSize={10}>

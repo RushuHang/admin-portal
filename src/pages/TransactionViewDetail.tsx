@@ -13,6 +13,10 @@ interface TransactionDetailTabsProps {
 export default function TransactionViewDetail({ transaction, onClose }: TransactionDetailTabsProps) {
   const [activeSection, setActiveSection] = useState<string>("overview");
 
+  if (!transaction || !transaction.transactionId) {
+    return <div className="p-4 text-gray-500">No transaction selected.</div>;
+  }
+
   return (
     <div className="bg-white">
       {/* Tabs */}

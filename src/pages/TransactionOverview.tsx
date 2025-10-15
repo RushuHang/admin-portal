@@ -44,54 +44,55 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6 pb-6 border-b">
           {/* Transaction Information */}
           <div className="bg-gray-50 rounded-lg p-5">
-            <h2 className="text-sm font-semibold mb-4 text-gray-800">Transaction Information</h2>
+            <h2 className="text-lg font-semibold mb-4 text-slate-900">Transaction Information</h2>
             <div className="space-y-3">
               <div>
-                <div className="text-xs text-gray-500 mb-1">Transaction ID</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.transactionId}</div>
+                <label className="text-sm font-medium text-slate-600">Transaction ID</label>
+                <p className="font-mono text-sm text-slate-900">{transaction.transactionId || '—'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Member Transaction ID</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.memberTransactionId ?? '—'}</div>
+                <label className="text-sm font-medium text-slate-600">Member Transaction ID</label>
+                <p className="font-mono text-sm text-slate-900">{transaction.memberTransactionId || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Network Reference ID</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.networkReferenceId ?? '—'}</div>
+                <label className="text-sm font-medium text-slate-600">Network Reference ID</label>
+                <p className="font-mono text-sm text-slate-900">{transaction.networkReferenceId || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Session ID</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.sessionId}</div>
+                <label className="text-sm font-medium text-slate-600">Session ID</label>
+                <p className="font-mono text-sm text-slate-900">{transaction.sessionId || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Client Name</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.memberName ?? '—'}</div>
+                <label className="text-sm font-medium text-slate-600">Client Name</label>
+                <p className="font-semibold text-slate-900">{transaction.clientName || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Transaction Date</div>
-                <div className="text-sm font-medium text-gray-900">{formatDate(transaction.transactionDate)}</div>
+                <label className="text-sm font-medium text-slate-600">Transaction Date</label>
+                <p className="text-sm text-slate-900">
+                  {formatDate(transaction.transactionDate || transaction.createdDate)}
+                </p>
               </div>
             </div>
           </div>
 
           {/* Debtor Information */}
           <div className="bg-gray-50 rounded-lg p-5">
-            <h2 className="text-sm font-semibold mb-4 text-gray-800">Debtor Information</h2>
+            <h2 className="text-lg font-semibold mb-4 text-slate-900">Debtor Information</h2>
             <div className="space-y-3">
               <div>
-                <div className="text-xs text-gray-500 mb-1">Bank Name</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.debtorBankName}</div>
-                <div className="text-xs text-gray-500">({transaction.debtorBankCode})</div>
+                <label className="text-sm font-medium text-slate-600">Bank Name</label>
+                <p className="font-medium text-slate-900">{transaction.debtorBankName || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Account Number</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.debitBankAccountNumber}</div>
+                <label className="text-sm font-medium text-slate-600">Account Number</label>
+                <p className="font-mono text-sm text-slate-900">{transaction.debtorAccountNumber || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Account Name</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.debitAccountName ?? '—'}</div>
+                <label className="text-sm font-medium text-slate-600">Account Name</label>
+                <p className="font-medium text-slate-900">{transaction.debtorAccountName || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Debit Status</div>
+                <label className="text-sm font-medium text-slate-600">Debit Status</label>
                 <div className="mt-2">
                   <span className={`inline-block px-3 py-1 rounded text-xs font-medium ${getStatusColor(transaction.debitStatus ?? 'PENDING')}`}>
                     {transaction.debitStatus ?? 'PENDING'}
@@ -103,23 +104,22 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
 
           {/* Creditor Information */}
           <div className="bg-gray-50 rounded-lg p-5">
-            <h2 className="text-sm font-semibold mb-4 text-gray-800">Creditor Information</h2>
+            <h2 className="text-lg font-semibold mb-4 text-slate-900">Creditor Information</h2>
             <div className="space-y-3">
               <div>
-                <div className="text-xs text-gray-500 mb-1">Bank Name</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.creditorBankName}</div>
-                <div className="text-xs text-gray-500">({transaction.creditorBankCode})</div>
+                <label className="text-sm font-medium text-slate-600">Bank Name</label>
+                <p className="font-medium text-slate-900">{transaction.creditorBankName || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Account Number</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.creditBankAccountNumber}</div>
+                <label className="text-sm font-medium text-slate-600">Account Number</label>
+                <p className="font-mono text-sm text-slate-900">{transaction.creditorAccountNumber || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Account Name</div>
-                <div className="text-sm font-medium text-gray-900">{transaction.creditAccountName ?? '—'}</div>
+                <label className="text-sm font-medium text-slate-600">Account Name</label>
+                <p className="font-medium text-slate-900">{transaction.creditorAccountName || '-'}</p>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Credit Status</div>
+                <label className="text-sm font-medium text-slate-600">Credit Status</label>
                 <div className="mt-2">
                   <span className={`inline-block px-3 py-1 rounded text-xs font-medium ${getStatusColor(transaction.creditStatus ?? 'PENDING')}`}>
                     {transaction.creditStatus ?? 'PENDING'}
@@ -132,26 +132,26 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
 
         {/* Amount Details */}
         <div className="mb-6 pb-6 border-b">
-          <h2 className="text-sm font-semibold mb-4 text-gray-800">Amount Details</h2>
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">Amount Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="bg-blue-50 border border-blue-100 rounded-lg p-4">
-              <div className="text-xs text-gray-600 mb-2">Transaction Amount</div>
+              <label className="text-sm font-medium text-slate-600">Transaction Amount</label >
               <div className="text-xl font-bold text-blue-600">{formatCurrency(transaction.transactionAmount)}</div>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-4">
-              <div className="text-xs text-gray-600 mb-2">Charge Amount</div>
+              <label className="text-sm font-medium text-slate-600">Charge Amount</label >
               <div className="text-xl font-bold text-gray-900">{formatCurrency(transaction.chargeAmount)}</div>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-4">
-              <div className="text-xs text-gray-600 mb-2">Fee Amount</div>
+              <label className="text-sm font-medium text-slate-600">Fee Amount</label >
               <div className="text-xl font-bold text-gray-900">{formatCurrency(transaction.feeAmount)}</div>
             </div>
             <div className="bg-green-50 border border-green-100 rounded-lg p-4">
-              <div className="text-xs text-gray-600 mb-2">Total Amount</div>
+              <label className="text-sm font-medium text-slate-600">Total Amount</label >
               <div className="text-xl font-bold text-green-700">
                 {formatCurrency(
-                  (transaction.transactionAmount ?? 0) + 
-                  (transaction.chargeAmount ?? 0) + 
+                  (transaction.transactionAmount ?? 0) +
+                  (transaction.chargeAmount ?? 0) +
                   (transaction.feeAmount ?? 0)
                 )}
               </div>
@@ -161,34 +161,42 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
 
         {/* CBS Response Messages */}
         <div className="mb-6">
-          <h2 className="text-sm font-semibold mb-4 text-gray-800">CBS Response Messages</h2>
-          <div className="space-y-4">
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">CBS Response Messages</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <div className="text-xs text-gray-600 mb-2">Source CBS Message (Debit)</div>
-              <div className="bg-gray-900 text-green-400 font-mono text-xs p-4 rounded-md overflow-x-auto">
-                {transaction.sourceCbsMessage || 'No message received yet'}
+              <label className="text-sm font-medium text-slate-600">Source CBS Message (Debit)</label>
+              <div className="mt-1 p-3 bg-slate-50 rounded-lg border">
+                <p className="text-sm text-slate-700 font-mono whitespace-pre-wrap">
+                  {transaction.sourceCbsMessage || 'No message received yet'}
+                </p>
               </div>
             </div>
             <div>
-              <div className="text-xs text-gray-600 mb-2">Destination CBS Message (Credit)</div>
-              <div className="bg-gray-900 text-green-400 font-mono text-xs p-4 rounded-md overflow-x-auto">
-                {transaction.destinationCbsMessage || 'No message received yet'}
+              <label className="text-sm font-medium text-slate-600">Destination CBS Message (Credit)</label>
+              <div className="mt-1 p-3 bg-slate-50 rounded-lg border">
+                <p className="text-sm text-slate-700 font-mono whitespace-pre-wrap">
+                  {transaction.destinationCbsMessage || 'No message received yet'}
+                </p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Footer with Overall Status */}
-        <div className="flex justify-between items-center pt-4 border-t bg-gray-50 rounded-b-lg px-6 py-4">
-          <div>
-            <div className="text-xs text-gray-600 mb-2">Overall Payment Status</div>
-            <span className={`inline-block px-4 py-1.5 rounded text-sm font-medium ${getStatusColor(transaction.paymentStatus)}`}>
-              {transaction.paymentStatus}
-            </span>
-          </div>
-          <div className="text-right">
-            <div className="text-xs text-gray-600 mb-2">Currency</div>
-            <div className="text-lg font-bold text-gray-900">{transaction.currency}</div>
+        <div className='mt-6 pt-6 border-t border-slate-200'>
+          <div className="flex items-center justify-between">
+            <div>
+              <label className="text-sm font-medium text-slate-600">Overall Payment Status</label>
+              <div className='mt-1'>
+                <span className={`inline-block px-4 py-1.5 rounded text-sm font-medium ${getStatusColor(transaction.paymentStatus)}`}>
+                {transaction.paymentStatus}
+              </span>
+              </div>
+            </div>
+             <div className="text-right">
+              <label className="text-sm font-medium text-slate-600">Currency</label>
+              <p className="font-semibold text-slate-900">{transaction.currency || 'NPR'}</p>
+            </div>
           </div>
         </div>
       </div>

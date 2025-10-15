@@ -5,10 +5,14 @@ import Button from "./Button";
 type Props = {
     onApply: (filters: FilterBank) => void;
     onClear?: () => void;
+    onClose?: () => void;
+    defaultValues?: Partial<FilterBank>;
 };
 
-export default function BankFilter({ onApply, onClear }: Props) {
-    const { register, handleSubmit, reset } = useForm<FilterBank>();
+export default function BankFilter({ onApply, onClear, onClose, defaultValues }: Props) {
+    const { register, handleSubmit, reset } = useForm<FilterBank>({
+        defaultValues: defaultValues || {} // Use default values from parent
+    });
 
     const inputBase =
         "h-8 w-full px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 border rounded-md";
@@ -20,6 +24,7 @@ export default function BankFilter({ onApply, onClear }: Props) {
         ) as FilterBank;
 
         onApply(cleaned);
+        onClose?.(); 
     };
 
     const clear = () => {

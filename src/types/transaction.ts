@@ -23,18 +23,10 @@ export interface Transaction {
   clientName: string | null;
   memberCode: string | null;
   overallStatus: PaymentStatus;
-  // creditBankAccountNumber: string;
-  // debitBankAccountNumber: string;
+  sourceMessage?: string | null;
+  destinationMessage?: string | null;
   currency: string;
-  // feeAmount: number | null;
-  // customerRemarks: string | null;
-  // paymentStatus: PaymentStatus;
-  // sessionId: string | null;
-  // paymentProcessor: string | null;
-  // payerMobileNumber: string | null;
-  // paymentInstrumentType: string | null;
-  // categoryName: string | null;
-  // categoryCode: string | null;
+  sessionId: string;
   journal?: Journal[];
   narration?: Narration[];
   properties?: Property[];
@@ -85,40 +77,40 @@ export interface Journal {
   status: string;
 }
 
- export interface TransactionData {
-  transactionInfo: {
-    transactionId: string;
-    memberTransactionId: string;
-    networkReferenceId: string;
-    sessionId: string;
-    clientName: string;
-    transactionDate: string;
-  };
-  debtorInfo: {
-    bankName: string;
-    accountNumber: string;
-    accountName: string;
-    debitStatus: 'Success' | 'Failed' | 'Pending';
-  };
-  creditorInfo: {
-    bankName: string;
-    accountNumber: string;
-    accountName: string;
-    creditStatus: 'Success' | 'Failed' | 'Pending';
-  };
-  amountDetails: {
-    transactionAmount: number;
-    chargeAmount: number;
-    taxAmount: number;
-    totalAmount: number;
-  };
-  cbsMessages: {
-    debit: string;
-    credit: string;
-  };
-  overallStatus: 'Success' | 'Failed' | 'Pending';
-  currency: string;
-}
+//  export interface TransactionData {
+//   transactionInfo: {
+//     transactionId: string;
+//     memberTransactionId: string;
+//     networkReferenceId: string;
+//     sessionId: string;
+//     clientName: string;
+//     transactionDate: string;
+//   };
+//   debtorInfo: {
+//     bankName: string;
+//     accountNumber: string;
+//     accountName: string;
+//     debitStatus: 'Success' | 'Failed' | 'Pending';
+//   };
+//   creditorInfo: {
+//     bankName: string;
+//     accountNumber: string;
+//     accountName: string;
+//     creditStatus: 'Success' | 'Failed' | 'Pending';
+//   };
+//   amountDetails: {
+//     transactionAmount: number;
+//     chargeAmount: number;
+//     taxAmount: number;
+//     totalAmount: number;
+//   };
+//   cbsMessages: {
+//     debit: string;
+//     credit: string;
+//   };
+//   overallStatus: 'Success' | 'Failed' | 'Pending';
+//   currency: string;
+// }
 
 
 export type TransactionResponse = ApiEnvelope<Transaction[]>;
