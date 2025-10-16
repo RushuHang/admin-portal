@@ -11,6 +11,7 @@ export type PaymentStatus = "PENDING" | "SUCCESS" | "FAILED" | "REVERSED" | stri
 export interface Transaction {
   transactionId: number;
   transactionDate: string;
+  createdDate:string;
   memberTransactionId: string;
   amount: number;
   creditorBankName: string;
@@ -27,6 +28,12 @@ export interface Transaction {
   destinationMessage?: string | null;
   currency: string;
   sessionId: string;
+  networkReferenceId:string;
+  debitBankAccountNumber:number;
+  debtorAccountName:string;
+  creditBankAccountNumber:number;
+  creditorAccountName:string;
+  taxAmount:number | null;
   journal?: Journal[];
   narration?: Narration[];
   properties?: Property[];
@@ -76,42 +83,6 @@ export interface Journal {
   narrationThree: string | null;
   status: string;
 }
-
-//  export interface TransactionData {
-//   transactionInfo: {
-//     transactionId: string;
-//     memberTransactionId: string;
-//     networkReferenceId: string;
-//     sessionId: string;
-//     clientName: string;
-//     transactionDate: string;
-//   };
-//   debtorInfo: {
-//     bankName: string;
-//     accountNumber: string;
-//     accountName: string;
-//     debitStatus: 'Success' | 'Failed' | 'Pending';
-//   };
-//   creditorInfo: {
-//     bankName: string;
-//     accountNumber: string;
-//     accountName: string;
-//     creditStatus: 'Success' | 'Failed' | 'Pending';
-//   };
-//   amountDetails: {
-//     transactionAmount: number;
-//     chargeAmount: number;
-//     taxAmount: number;
-//     totalAmount: number;
-//   };
-//   cbsMessages: {
-//     debit: string;
-//     credit: string;
-//   };
-//   overallStatus: 'Success' | 'Failed' | 'Pending';
-//   currency: string;
-// }
-
 
 export type TransactionResponse = ApiEnvelope<Transaction[]>;
 

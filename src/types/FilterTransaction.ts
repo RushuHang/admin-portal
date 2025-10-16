@@ -6,37 +6,26 @@ export type FilterTransaction = {
   toDate?: string;
   client?: string;
   transactionId?: number;
-  clientRequestUniqueId?: string;
+  memberTransactionId?: string;
   networkReferenceId?: string;
-  categoryName?: string;
-  categoryCode?: string;
   currency?: string;
-  paymentStatus?: "SUCCESS" | "PENDING" | "FAILED" | string;
-  transactionStatus?:"ALL" | "PENDING" | "SUCCESS" | "FAILED" | "REVERSED";
-  customerRemarks?: string;
   debtorBankName?: string;
   debtorBankCode?: number;
   debitBankAccountNumber?: string;
   creditorBankName?:string;
   creditorBankCode?: number;
+  debtorAccountName?:string;
+  creditorAccountName?:string;
   creditBankAccountNumber?: string;
-  memberName?: string;
   memberCode?: string;
-  paymentProcessor?: string;
-  payerMobileNumber?: string;
-  paymentInstrumentType?: string;
   sessionId?: string | number;
   status?: string;
-
-  // Amounts
-  transactionAmount?: number;
-  feeAmount?: number;
-
-  // Ranges
-  minAmount?: number;
-  maxAmount?: number;
-  minFee?: number;
-  maxFee?: number;
+  debitStatus?:string | number;
+  creditStatus?:string | number;
+  clientName?: string;
+  overallStatus?:"ALL" | "PENDING" | "SUCCESS" | "FAILED" | "REVERSED";
+  amount?:number;
+  transactionStatus: string;
 };
 
 

@@ -85,7 +85,7 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
               </div>
               <div>
                 <label className="text-sm font-medium text-slate-600">Account Number</label>
-                <p className="font-mono text-sm text-slate-900">{transaction.debtorAccountNumber || '-'}</p>
+                <p className="font-mono text-sm text-slate-900">{transaction.debitBankAccountNumber || '-'}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-slate-600">Account Name</label>
@@ -112,7 +112,7 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
               </div>
               <div>
                 <label className="text-sm font-medium text-slate-600">Account Number</label>
-                <p className="font-mono text-sm text-slate-900">{transaction.creditorAccountNumber || '-'}</p>
+                <p className="font-mono text-sm text-slate-900">{transaction.creditBankAccountNumber || '-'}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-slate-600">Account Name</label>
@@ -136,23 +136,23 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="bg-blue-50 border border-blue-100 rounded-lg p-4">
               <label className="text-sm font-medium text-slate-600">Transaction Amount</label >
-              <div className="text-xl font-bold text-blue-600">{formatCurrency(transaction.transactionAmount)}</div>
+              <div className="text-xl font-bold text-blue-600">{formatCurrency(transaction.amount)}</div>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-4">
               <label className="text-sm font-medium text-slate-600">Charge Amount</label >
               <div className="text-xl font-bold text-gray-900">{formatCurrency(transaction.chargeAmount)}</div>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-4">
-              <label className="text-sm font-medium text-slate-600">Fee Amount</label >
-              <div className="text-xl font-bold text-gray-900">{formatCurrency(transaction.feeAmount)}</div>
+              <label className="text-sm font-medium text-slate-600">Tax Amount</label >
+              <div className="text-xl font-bold text-gray-900">{formatCurrency(transaction.taxAmount)}</div>
             </div>
             <div className="bg-green-50 border border-green-100 rounded-lg p-4">
               <label className="text-sm font-medium text-slate-600">Total Amount</label >
               <div className="text-xl font-bold text-green-700">
                 {formatCurrency(
-                  (transaction.transactionAmount ?? 0) +
+                  (transaction.amount ?? 0) +
                   (transaction.chargeAmount ?? 0) +
-                  (transaction.feeAmount ?? 0)
+                  (transaction.taxAmount ?? 0)
                 )}
               </div>
             </div>
@@ -167,7 +167,7 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
               <label className="text-sm font-medium text-slate-600">Source CBS Message (Debit)</label>
               <div className="mt-1 p-3 bg-slate-50 rounded-lg border">
                 <p className="text-sm text-slate-700 font-mono whitespace-pre-wrap">
-                  {transaction.sourceCbsMessage || 'No message received yet'}
+                  {transaction.sourceMessage || 'No message received yet'}
                 </p>
               </div>
             </div>
@@ -175,7 +175,7 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
               <label className="text-sm font-medium text-slate-600">Destination CBS Message (Credit)</label>
               <div className="mt-1 p-3 bg-slate-50 rounded-lg border">
                 <p className="text-sm text-slate-700 font-mono whitespace-pre-wrap">
-                  {transaction.destinationCbsMessage || 'No message received yet'}
+                  {transaction.destinationMessage || 'No message received yet'}
                 </p>
               </div>
             </div>
@@ -186,10 +186,10 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
         <div className='mt-6 pt-6 border-t border-slate-200'>
           <div className="flex items-center justify-between">
             <div>
-              <label className="text-sm font-medium text-slate-600">Overall Payment Status</label>
+              <label className="text-sm font-medium text-slate-600">Overall Transaction Status</label>
               <div className='mt-1'>
-                <span className={`inline-block px-4 py-1.5 rounded text-sm font-medium ${getStatusColor(transaction.paymentStatus)}`}>
-                {transaction.paymentStatus}
+                <span className={`inline-block px-4 py-1.5 rounded text-sm font-medium ${getStatusColor(transaction.overallStatus)}`}>
+                {transaction.overallStatus}
               </span>
               </div>
             </div>

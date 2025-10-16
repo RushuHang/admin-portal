@@ -4,25 +4,33 @@ import type { FilterTransaction } from "../types/FilterTransaction";
 import { toTxnQuery } from "../types/FilterTransaction";
 import type { ApiEnvelope, Journal, Narration, Property, Transaction } from "../types/transaction";
 
-// Filter transactions
-export async function getTransactionsFilter(filters: FilterTransaction = {}): Promise<Transaction[]> {
+// Get filtered transactions
+export async function getTransactionsFilter(
+  filters: FilterTransaction = {},
+  page = 1,
+  pageSize = 10
+): Promise<Transaction[]> {
   const payload = toTxnQuery(filters);
   console.log("Sending filters:", payload);
 
   try {
-    const res = await api.post<ApiEnvelope<Transaction[]>>("/transaction/filter", payload);
-    console.log(" Filter Response:", res.data);
+    const res = await api.post<ApiEnvelope<Transaction[]>>(
+      `/transaction?page=${page}&pageSize=${pageSize}`,
+      payload
+    );
+    console.log("Filter Response:", res.data);
     return res.data.data;
   } catch (err: unknown) {
     const error = err as AxiosError<{ message?: string }>;
-    console.error(" API Error (filter):", error.response?.data?.message || error.message);
+    console.error("API Error (filter):", error.response?.data?.message || error.message);
     throw error;
   }
 }
 
+
 // Get one transaction by ID
 export async function getTransactionById(id: number): Promise<Transaction> {
-  const res = await api.get<ApiEnvelope<Transaction>>(`/transaction/${id}`);
+  const res = await api.post<ApiEnvelope<Transaction>>(`/transaction/${id}`);
   return res.data.data;
 }
 

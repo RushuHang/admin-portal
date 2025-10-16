@@ -49,8 +49,6 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
       transactionId: data.transactionId ? Number(data.transactionId) : undefined,
       debtorBankCode: data.debtorBankCode ? Number(data.debtorBankCode) : undefined,
       creditorBankCode: data.creditorBankCode ? Number(data.creditorBankCode) : undefined,
-      transactionAmount: data.transactionAmount ? Number(data.transactionAmount) : undefined,
-      feeAmount: data.feeAmount ? Number(data.feeAmount) : undefined,
       sessionId: data.sessionId ? Number(data.sessionId) : undefined,
     };
     onApply(parsed);
@@ -138,68 +136,43 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
         )}
 
         <div className="flex flex-col">
-          <label className={labelBase}>Client</label>
-          <select {...register("client")} className={inputBase}>
-            <option value="today">City Express</option>
-            <option value="custom">IME</option>
-            <option value="custom">Remit</option>
+          <label className={labelBase}>Client Name</label>
+          <select {...register("clientName")} className={inputBase}>
+            <option value="City Remit">City Express</option>
+            {/* <option value="custom">IME</option>
+            <option value="custom">Remit</option> */}
           </select>
         </div>
 
         {/* Transaction Details */}
         <div className="flex flex-col">
-          <label className={labelBase}>Client Request Unique ID</label>
+          <label className={labelBase}>Transaction ID</label>
           <input
             type="text"
-            {...register("clientRequestUniqueId")}
+            {...register("transactionId")}
             className={inputBase}
           />
         </div>
-
         <div className="flex flex-col">
-          <label className={labelBase}>Category Code</label>
+          <label className={labelBase}>Member Transaction ID</label>
           <input
             type="text"
-            {...register("categoryCode")}
+            {...register("memberTransactionId")}
+            className={inputBase}
+          />
+        </div>
+        <div className="flex flex-col">
+          <label className={labelBase}>Network Reference ID</label>
+          <input
+            type="text"
+            {...register("networkReferenceId")}
             className={inputBase}
           />
         </div>
 
         {/* Currency & Status */}
-        <div className="flex flex-col">
-          <label className={labelBase}>Currency</label>
-          <input
-            type="text"
-            placeholder="NPR"
-            {...register("currency")}
-            className={inputBase}
-          />
-        </div>
-        {/* Amount Fields */}
-        <div className="flex flex-col">
-          <label className={labelBase}>Transaction Amount</label>
-          <input
-            type="number"
-            step="0.01"
-            {...register("transactionAmount")}
-            className={inputBase}
-          />
-        </div>
-
-        <div className="flex flex-col">
-          <label className={labelBase}>Payment Status</label>
-          <select {...register("paymentStatus")} className={inputBase}>
-            <option value="">-- Select --</option>
-            <option value="SUCCESS">ALL</option>
-            <option value="SUCCESS">SUCCESS</option>
-            <option value="PENDING">PENDING</option>
-            <option value="FAILED">FAILED</option>
-            <option value="SUCCESS">REVERSED</option>
-          </select>
-        </div>
-
-        <div className="flex flex-col">
-          <label className={labelBase}>Session Id</label>
+         <div className="flex flex-col">
+          <label className={labelBase}>Session ID</label>
           <input
             type="number"
             {...register("sessionId")}
@@ -213,6 +186,28 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
           />
         </div>
 
+        <div className="flex flex-col">
+          <label className={labelBase}>Transaction Status</label>
+          <select {...register("transactionStatus")} className={inputBase}>
+            <option value="">ALL</option>
+            <option value="SUCCESS">SUCCESS</option>
+            <option value="PENDING">PENDING</option>
+            <option value="FAILED">FAILED</option>
+            <option value="SUCCESS">REVERSED</option>
+          </select>
+        </div>
+
+        {/* Amount Fields */}
+        <div className="flex flex-col">
+          <label className={labelBase}>amount</label>
+          <input
+            type="number"
+            step="0.01"
+            {...register("amount")}
+            className={inputBase}
+          />
+        </div>
+
         {/* Bank Information */}
         <div className="flex flex-col">
           <label className={labelBase}>Debtor Bank Name</label>
@@ -223,18 +218,18 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
           />
         </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Debtor Bank Code</label>
-          <input
-            type="text"
-            {...register("debtorBankCode")}
-            className={inputBase}
-          />
-        </div>
-        <div className="flex flex-col">
-          <label className={labelBase}>Debit Bank Account Number</label>
+          <label className={labelBase}>Debtor Account Number</label>
           <input
             type="text"
             {...register("debitBankAccountNumber")}
+            className={inputBase}
+          />
+        </div>
+         <div className="flex flex-col">
+          <label className={labelBase}>Debtor Account Name</label>
+          <input
+            type="text"
+            {...register("debtorAccountName")}
             className={inputBase}
           />
         </div>
@@ -247,57 +242,21 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
           />
         </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Creditor Bank Code</label>
-          <input
-            type="text"
-            {...register("creditorBankCode")}
-            className={inputBase}
-          />
-        </div>
-        <div className="flex flex-col">
-          <label className={labelBase}>Credit Bank Account Number</label>
+          <label className={labelBase}>Creditor Account Number</label>
           <input
             type="text"
             {...register("creditBankAccountNumber")}
             className={inputBase}
           />
         </div>
-
-        <div className="flex flex-col">
-          <label className={labelBase}>Member Code</label>
+         <div className="flex flex-col">
+          <label className={labelBase}>Creditor Account Name</label>
           <input
             type="text"
-            {...register("memberCode")}
+            {...register("creditorAccountName")}
             className={inputBase}
           />
         </div>
-
-        {/* Payment Information */}
-        <div className="flex flex-col">
-          <label className={labelBase}>Payment Processor</label>
-          <input
-            type="text"
-            {...register("paymentProcessor")}
-            className={inputBase}
-          />
-        </div>
-        <div className="flex flex-col">
-          <label className={labelBase}>Payer Mobile Number</label>
-          <input
-            type="text"
-            {...register("payerMobileNumber")}
-            className={inputBase}
-          />
-        </div>
-        <div className="flex flex-col">
-          <label className={labelBase}>Payment Instrument Type</label>
-          <input
-            type="text"
-            {...register("paymentInstrumentType")}
-            className={inputBase}
-          />
-        </div>
-
       </div>
 
       {/* Footer buttons */}

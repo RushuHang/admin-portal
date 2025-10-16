@@ -32,8 +32,9 @@ export default function TransactionJournal({ transactionId }: { transactionId: n
         </span>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full border border-gray-200 rounded-lg">
+      <div className="border border-gray-200 rounded-lg">
+        <div className="max-h-64 overflow-y-auto">
+          <table className="min-w-full border-collapse ">
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200">
@@ -62,6 +63,7 @@ export default function TransactionJournal({ transactionId }: { transactionId: n
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );
