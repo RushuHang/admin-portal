@@ -11,10 +11,13 @@ type Props = {
   selectedSessionId?: string | null;
   selectedFromDate?: string | null;
   selectedToDate?: string | null;
+  defaultValues?: Partial<FilterTransaction>;
 };
 
-export default function TransactionFilter({ onApply, onClear, onClose, selectedSessionId, selectedFromDate, selectedToDate, }: Props) {
-  const { register, handleSubmit, reset, setValue, watch } = useForm<FilterTransaction>();
+export default function TransactionFilter({ onApply, onClear, onClose, selectedSessionId, selectedFromDate, selectedToDate, defaultValues, }: Props) {
+   const { register, handleSubmit, reset, setValue, watch } = useForm<FilterTransaction>({
+    defaultValues: defaultValues || {}, 
+  });
 
   const inputBase =
     "h-8 w-full px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 border rounded-md";
@@ -43,16 +46,19 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
   }, [selectedFromDate, selectedToDate, setValue]);
 
   const submit = (data: FilterTransaction) => {
+    const cleaned = Object.fromEntries(
+      Object.entries(data).filter(([_, v]) => v !== "" && v !== undefined && v !== null)
+    ) as FilterTransaction;
     // Parse numeric fields and clean up the data similar to bank filters
     const parsed: FilterTransaction = {
-      ...data,
+      ...cleaned,
       transactionId: data.transactionId ? Number(data.transactionId) : undefined,
       debtorBankCode: data.debtorBankCode ? Number(data.debtorBankCode) : undefined,
       creditorBankCode: data.creditorBankCode ? Number(data.creditorBankCode) : undefined,
       sessionId: data.sessionId ? Number(data.sessionId) : undefined,
     };
     onApply(parsed);
-    if (onClose) onClose();
+    onClose?.();
   };
 
   const clear = () => {
@@ -61,6 +67,19 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
       dateRange: "today",
       fromDate: "",
       toDate: "",
+      clientName: "",
+      transactionId: undefined,
+      memberTransactionId: "",
+      networkReferenceId: "",
+      sessionId: undefined,
+      transactionStatus: "",
+      amount: undefined,
+      debtorBankName: "",
+      debitBankAccountNumber: "",
+      debtorAccountName: "",
+      creditorBankName: "",
+      creditBankAccountNumber: "",
+      creditorAccountName: "",
     });
     onClear?.();
   };

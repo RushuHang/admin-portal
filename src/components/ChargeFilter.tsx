@@ -5,10 +5,14 @@ import Button from "./Button";
 type Props = {
   onApply: (filters: FilterCharge) => void;
   onClear?: () => void;
+  onClose?: () => void;
+  defaultValues?: Partial<FilterCharge>;
 };
 
-export default function ChargeFilter({ onApply, onClear }: Props) {
-  const { register, handleSubmit, reset } = useForm<FilterCharge>();
+export default function ChargeFilter({ onApply, onClear, onClose, defaultValues  }: Props) {
+   const { register, handleSubmit, reset } = useForm<FilterCharge>({
+    defaultValues: defaultValues || {}, // Use default values from parent
+  });
 
   const inputBase =
     "h-8 w-full px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 border rounded-md";
@@ -20,6 +24,7 @@ export default function ChargeFilter({ onApply, onClear }: Props) {
       status: data.status === "" ? undefined : data.status,
     };
     onApply(parsed);
+    onClose?.();
   };
 
   const clear = () => {

@@ -39,7 +39,7 @@ export default function TransactionReport({
   const [selectedTransactionDetail, setSelectedTransactionDetail] = useState<Transaction | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [active, setActive] = useState(false);
-
+  const [currentFilters, setCurrentFilters] = useState<Partial<FilterTransaction>>({});
 
   useEffect(() => {
     async function fetchTransactions() {
@@ -70,6 +70,7 @@ export default function TransactionReport({
       // setError(false);
       const data = await getTransactionsFilter(filters);
       setTransactions(data);
+      setCurrentFilters(filters); 
       setActive(false);
     } catch (err) {
       console.error("Failed to filter transactions:", err);
@@ -85,6 +86,7 @@ export default function TransactionReport({
       // setError(false);
       const data = await getTransactions();
       setTransactions(data);
+      setCurrentFilters({});
       setActive(false);
     } catch (err) {
       console.error("Failed to reset transactions:", err);
@@ -160,6 +162,8 @@ export default function TransactionReport({
         <TransactionFilter
           onApply={handleApplyFilters}
           onClear={handleClearFilters}
+          onClose={() => setActive(false)}
+          defaultValues={currentFilters}
           selectedSessionId={selectedSessionId}
           selectedFromDate={selectedFromDate}
           selectedToDate={selectedToDate}

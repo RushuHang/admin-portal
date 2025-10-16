@@ -21,6 +21,7 @@ export default function ChargeProfileList() {
   const [error, setError] = useState(false);
   const [selectedChargeCode, setSelectedChargeCode] = useState<string | null>(null);
   const [active, setActive] = useState(false);
+  const [currentFilters, setCurrentFilters] = useState<Partial<FilterCharge>>({});
 
   useEffect(() => {
     fetchCharges();
@@ -46,6 +47,7 @@ export default function ChargeProfileList() {
       setError(false);
       const res = await filterChargeProfiles(filters);
       setCharges(res.data);
+      setCurrentFilters(filters);
       setActive(false);
     } catch (err) {
       console.error("Failed to filter charges:", err);
@@ -55,9 +57,24 @@ export default function ChargeProfileList() {
     }
   };
 
+  // const handleClearFilters = async () => {
+  //   await fetchCharges();
+  //   setActive(false);
+  // };
   const handleClearFilters = async () => {
-    await fetchCharges();
-    setActive(false);
+    try {
+      setLoading(true);
+      setError(false);
+      const res = await getChargeProfiles();
+      setCharges(res.data);
+      setCurrentFilters({});
+      setActive(false);
+    } catch (err) {
+      console.error("Failed to reset charges:", err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (loading) {
@@ -78,9 +95,10 @@ export default function ChargeProfileList() {
   }
 
   return (
-    <div className="p-6">
+    <div className="py-4 px-2 space-y-6">
       {/* Filter Button */}
-      <div className="flex justify-end gap-3 items-center">
+      <div className="flex justify-between gap-3 items-center">
+        <h1 className="text-3xl font-bold text-slate-900">Charge Profiles</h1>
         <Button
           icon={<i className={`pi pi-filter text-base ${active ? "text-primary-blue" : "text-black"}`} />}
           onClick={() => setActive(!active)}
@@ -92,8 +110,13 @@ export default function ChargeProfileList() {
       </div>
 
       {/* Filter Form */}
-      {active && (
-        <ChargeFilter onApply={handleApplyFilters} onClear={handleClearFilters} />
+        {active && (
+        <ChargeFilter 
+          onApply={handleApplyFilters} 
+          onClear={handleClearFilters}
+          onClose={() => setActive(false)}
+          defaultValues={currentFilters}
+        />
       )}
 
       {/* Paginated Table */}

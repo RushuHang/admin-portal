@@ -117,9 +117,10 @@ export default function BankDetail() {
   }
 
   return (
-    <div className="p-6">
+    <div className="py-4 px-2 space-y-6">
        {/* Filter Toggle */}
-       <div className="flex justify-end gap-3 items-center">
+       <div className="flex justify-between gap-3 items-center">
+        <h1 className="text-3xl font-bold text-slate-900">Bank Details</h1>
         <Button
           icon={
             <i

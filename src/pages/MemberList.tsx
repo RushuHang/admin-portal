@@ -84,8 +84,9 @@ export default function MemberList() {
   }
 
   return (
-    <div className="p-6">
-      <div className="flex justify-end gap-3 items-center mb-3">
+    <div className="py-4 px-2 space-y-6">
+      <div className="flex justify-between gap-3 items-center mb-3">
+        <h1 className="text-3xl font-bold text-slate-900">Member List</h1>
         <Button
           icon={<i className={`pi pi-filter text-base ${active ? "text-primary-blue" : "text-black"}`} />}
           onClick={() => setActive(!active)}
