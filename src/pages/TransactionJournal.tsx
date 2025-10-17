@@ -33,7 +33,7 @@ export default function TransactionJournal({ transactionId }: { transactionId: n
       </div>
 
       <div className="border border-gray-200 rounded-lg">
-        <div className="max-h-64 overflow-y-auto">
+        <div className="max-h-64 overflow-x-auto">
           <table className="min-w-full border-collapse ">
           <thead className="bg-gray-50">
             <tr>

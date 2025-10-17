@@ -94,7 +94,7 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
               <div>
                 <label className="text-sm font-medium text-slate-600">Debit Status</label>
                 <div className="mt-2">
-                  <span className={`inline-block px-3 py-1 rounded text-xs font-medium ${getStatusColor(transaction.debitStatus ?? 'PENDING')}`}>
+                  <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(transaction.debitStatus ?? 'PENDING')}`}>
                     {transaction.debitStatus ?? 'PENDING'}
                   </span>
                 </div>
@@ -121,7 +121,7 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
               <div>
                 <label className="text-sm font-medium text-slate-600">Credit Status</label>
                 <div className="mt-2">
-                  <span className={`inline-block px-3 py-1 rounded text-xs font-medium ${getStatusColor(transaction.creditStatus ?? 'PENDING')}`}>
+                  <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(transaction.creditStatus ?? 'PENDING')}`}>
                     {transaction.creditStatus ?? 'PENDING'}
                   </span>
                 </div>
@@ -188,7 +188,7 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
             <div>
               <label className="text-sm font-medium text-slate-600">Overall Transaction Status</label>
               <div className='mt-1'>
-                <span className={`inline-block px-4 py-1.5 rounded text-sm font-medium ${getStatusColor(transaction.overallStatus)}`}>
+                <span className={`inline-block px-4 py-1.5 rounded-full text-sm font-medium ${getStatusColor(transaction.overallStatus)}`}>
                 {transaction.overallStatus}
               </span>
               </div>

@@ -64,7 +64,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
   const clear = () => {
     // reset();
     reset({
-      dateRange: "today",
+      dateRange: "",
       fromDate: "",
       toDate: "",
       clientName: "",
