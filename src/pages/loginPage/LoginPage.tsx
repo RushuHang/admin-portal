@@ -4,6 +4,8 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { login } from "../../services/loginApi";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import "primeicons/primeicons.css";
 
 type FormValues = {
   username: string; // username or email
@@ -33,6 +35,7 @@ const schema = yup.object({
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -53,10 +56,10 @@ export default function LoginPage() {
         password: data.password,
       });
 
-      // console.log("Login success:", res);
+      console.log("Login success:", res);
 
-      // ✅ Save token securely (temporary localStorage example)
-      // localStorage.setItem("accessToken", res.accessToken);
+      //Save token securely (temporary localStorage example)
+      localStorage.setItem("accessToken", res.accessToken);
 
       // If backend sends QR string for MFA
       navigate("/qrpage", {
@@ -175,33 +178,49 @@ export default function LoginPage() {
               </div>
 
               {/* Password */}
-              <div>
+              {/* Password */}
+              <div className="relative">
                 <label
                   htmlFor="password"
                   className="block text-sm font-medium text-slate-700"
                 >
                   Password
                 </label>
+
                 <input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
                   {...register("password")}
                   className={`mt-1 w-full rounded-md border bg-white px-3 py-2 text-slate-800 placeholder-slate-400 shadow-sm outline-none transition
-            ${
-              errors.password
-                ? "border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-200"
-                : "border-slate-300 focus:border-sky-400 focus:ring-2 focus:ring-sky-200"
-            }`}
+      ${
+        errors.password
+          ? "border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-200"
+          : "border-slate-300 focus:border-sky-400 focus:ring-2 focus:ring-sky-200"
+      }`}
                   placeholder="Enter your password"
                 />
+
+                {/* PrimeReact Eye Icon */}
+                <button
+                  aria-label="eye"
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-9 text-slate-600 hover:text-slate-800"
+                >
+                  <i
+                    className={`pi ${
+                      showPassword ? "pi-eye-slash" : "pi-eye"
+                    } text-xl`}
+                  />
+                </button>
+
                 {errors.password && (
                   <p className="mt-1 text-sm text-rose-600">
                     {errors.password.message}
                   </p>
                 )}
               </div>
-
               {/* Remember & Forgot */}
               <div className="flex items-center justify-between pt-1">
                 <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-600 select-none">
