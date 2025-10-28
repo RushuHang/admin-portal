@@ -4,33 +4,69 @@ import type { FilterTransaction } from "../types/FilterTransaction";
 import { toTxnQuery } from "../types/FilterTransaction";
 import type { ApiEnvelope, Journal, Narration, Property, Transaction } from "../types/transaction";
 
-// Filter transactions
-export async function getTransactionsFilter(filters: FilterTransaction = {}): Promise<Transaction[]> {
+// Get filtered transactions
+export async function getTransactionsFilter(
+  filters: FilterTransaction = {},
+  page = 1,
+  pageSize = 10
+): Promise<{ items: Transaction[]; total: number }> {
   const payload = toTxnQuery(filters);
-  console.log("Sending filters:", payload);
 
   try {
-    const res = await api.post<ApiEnvelope<Transaction[]>>("/transaction/filter", payload);
-    console.log(" Filter Response:", res.data);
-    return res.data.data;
+    const res = await api.post<ApiEnvelope<Transaction[]>>(
+      `/transaction?page=${page}&pageSize=${pageSize}`,
+      payload
+    );
+
+    const transactions = res.data.data || [];
+
+    // Try to get total from headers (common practice)
+    const totalFromHeader = res.headers['x-total-count'] || res.headers['X-Total-Count'];
+    let total = transactions.length;
+    
+    if (totalFromHeader) {
+      total = parseInt(totalFromHeader, 10);
+    } else {
+      // If pageSize matches returned items, there might be more pages
+      // We'll estimate by assuming more pages exist
+      total = transactions.length === pageSize ? pageSize * 100 : transactions.length;
+    }
+
+    console.log('API Response:', { 
+      itemsCount: transactions.length, 
+      totalFromHeader, 
+      calculatedTotal: total 
+    });
+
+    return {
+      items: transactions,
+      total: total,
+    };
   } catch (err: unknown) {
     const error = err as AxiosError<{ message?: string }>;
-    console.error(" API Error (filter):", error.response?.data?.message || error.message);
+    console.error("API Error (filter):", error.response?.data?.message || error.message);
     throw error;
   }
 }
 
 // Get one transaction by ID
 export async function getTransactionById(id: number): Promise<Transaction> {
-  const res = await api.get<ApiEnvelope<Transaction>>(`/transaction/${id}`);
+  const res = await api.post<ApiEnvelope<Transaction>>(`/transaction/${id}`);
   return res.data.data;
 }
 
 // Get all transactions
-export async function getTransactions(): Promise<Transaction[]> {
-  const res = await api.get<ApiEnvelope<Transaction[]>>("/transaction");
+// export async function getTransactions(): Promise<Transaction[]> {
+//   const res = await api.post<ApiEnvelope<Transaction[]>>("/transaction");
+//   return res.data.data;
+// }
+export async function getTransactions(page = 1, pageSize = 100): Promise<Transaction[]> {
+  const res = await api.post<ApiEnvelope<Transaction[]>>(
+    `/transaction?page=${page}&pageSize=${pageSize}`
+  );
   return res.data.data;
 }
+
 
 //for Journals, Narrations and Properties
 function removeFields<T, K extends keyof T>(obj: T, fields: K[]): Omit<T, K> {

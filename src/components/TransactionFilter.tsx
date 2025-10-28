@@ -1,34 +1,86 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { FilterTransaction } from "../types/FilterTransaction";
 import Button from "./Button";
 
+
 type Props = {
   onApply: (filters: FilterTransaction) => void;
   onClear?: () => void;
+  onClose?: () => void;
+  selectedSessionId?: string | null;
+  selectedFromDate?: string | null;
+  selectedToDate?: string | null;
+  defaultValues?: Partial<FilterTransaction>;
 };
 
-export default function TransactionFilter({ onApply, onClear }: Props) {
-  const { register, handleSubmit, reset } = useForm<FilterTransaction>();
+export default function TransactionFilter({ onApply, onClear, onClose, selectedSessionId, selectedFromDate, selectedToDate, defaultValues, }: Props) {
+   const { register, handleSubmit, reset, setValue, watch } = useForm<FilterTransaction>({
+    defaultValues: defaultValues || {}, 
+  });
 
   const inputBase =
     "h-8 w-full px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 border rounded-md";
   const labelBase = "mb-1 text-sm font-medium text-gray-700";
 
+  const dateRangeValue = watch("dateRange");
+  const sessionIdValue = watch("sessionId");
+  const fromDateValue = watch("fromDate");
+  const toDateValue = watch("toDate");
+
+  useEffect(() => {
+    if (selectedSessionId) {
+      setValue("sessionId", Number(selectedSessionId));
+    } else {
+      reset({ sessionId: undefined });
+    }
+  }, [selectedSessionId, setValue, reset]);
+
+  useEffect(() => {
+    if (selectedFromDate) {
+      setValue("fromDate", selectedFromDate);
+    }
+    if (selectedToDate) {
+      setValue("toDate", selectedToDate);
+    }
+  }, [selectedFromDate, selectedToDate, setValue]);
+
   const submit = (data: FilterTransaction) => {
+    const cleaned = Object.fromEntries(
+      Object.entries(data).filter(([_, v]) => v !== "" && v !== undefined && v !== null)
+    ) as FilterTransaction;
     // Parse numeric fields and clean up the data similar to bank filters
     const parsed: FilterTransaction = {
-      ...data,
+      ...cleaned,
       transactionId: data.transactionId ? Number(data.transactionId) : undefined,
-      debtorBankId: data.debtorBankId ? Number(data.debtorBankId) : undefined,
-      creditorBankId: data.creditorBankId ? Number(data.creditorBankId) : undefined,
-      transactionAmount: data.transactionAmount ? Number(data.transactionAmount) : undefined,
-      feeAmount: data.feeAmount ? Number(data.feeAmount) : undefined,
+      debtorBankCode: data.debtorBankCode ? Number(data.debtorBankCode) : undefined,
+      creditorBankCode: data.creditorBankCode ? Number(data.creditorBankCode) : undefined,
+      sessionId: data.sessionId ? Number(data.sessionId) : undefined,
     };
     onApply(parsed);
+    onClose?.();
   };
 
   const clear = () => {
-    reset();
+    // reset();
+    reset({
+      dateRange: "",
+      fromDate: "",
+      toDate: "",
+      clientName: "",
+      transactionId: undefined,
+      memberTransactionId: "",
+      networkReferenceId: "",
+      sessionId: undefined,
+      transactionStatus: "",
+      amount: undefined,
+      debtorBankName: "",
+      debitBankAccountNumber: "",
+      debtorAccountName: "",
+      creditorBankName: "",
+      creditBankAccountNumber: "",
+      creditorAccountName: "",
+    });
     onClear?.();
   };
 
@@ -45,165 +97,186 @@ export default function TransactionFilter({ onApply, onClear }: Props) {
       <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
         {/* Date Range */}
         <div className="flex flex-col">
-          <label className={labelBase}>From Date</label>
-          <input type="date" {...register("fromDate")} className={inputBase} />
+          <label className={labelBase}>Date Range</label>
+          <select {...register("dateRange")} className={inputBase}>
+            <option value="today">Today</option>
+            <option value="custom">Custom</option>
+          </select>
         </div>
+
+        {dateRangeValue === "today" && (
+          <div className="flex flex-col">
+            <label className={labelBase}>Date</label>
+            <input
+              type="date"
+              className={
+                inputBase +
+                " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+              }
+              value={new Date().toISOString().split("T")[0]}
+              readOnly
+            />
+          </div>
+        )}
+
+        {dateRangeValue === "custom" && (
+          <>
+            <div className="flex flex-col">
+              <label className={labelBase}>From Date</label>
+              <input
+                type="date"
+                {...register("fromDate")}
+                className={
+                  inputBase +
+                  (fromDateValue
+                    ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+                    : "")
+                }
+                required={dateRangeValue === "custom"}
+                readOnly={!!selectedFromDate}
+              />
+            </div>
+            <div className="flex flex-col">
+              <label className={labelBase}>To Date</label>
+              <input
+                type="date"
+                {...register("toDate")}
+                className={
+                  inputBase +
+                  (toDateValue
+                    ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+                    : "")
+                }
+                required={dateRangeValue === "custom"}
+                readOnly={!!selectedToDate}
+              />
+            </div>
+          </>
+        )}
+
         <div className="flex flex-col">
-          <label className={labelBase}>To Date</label>
-          <input
-            type="date"
-            {...register("toDate")}
-            className={inputBase + " bg-gray-50"}
-          />
+          <label className={labelBase}>Client Name</label>
+          <select {...register("clientName")} className={inputBase}>
+            <option value="City Remit">City Express</option>
+            {/* <option value="custom">IME</option>
+            <option value="custom">Remit</option> */}
+          </select>
         </div>
 
         {/* Transaction Details */}
-
         <div className="flex flex-col">
-          <label className={labelBase}>Client Request Unique ID</label>
+          <label className={labelBase}>Transaction ID</label>
           <input
             type="text"
-            {...register("clientRequestUniqueId")}
+            {...register("transactionId")}
             className={inputBase}
           />
         </div>
-
-        {/* Category */}
-        {/* <div className="flex flex-col">
-          <label className={labelBase}>Category Name</label>
+        <div className="flex flex-col">
+          <label className={labelBase}>Member Transaction ID</label>
           <input
             type="text"
-            {...register("categoryName")}
+            {...register("memberTransactionId")}
             className={inputBase}
           />
-        </div> */}
+        </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Category Code</label>
+          <label className={labelBase}>Network Reference ID</label>
           <input
             type="text"
-            {...register("categoryCode")}
+            {...register("networkReferenceId")}
             className={inputBase}
           />
         </div>
 
         {/* Currency & Status */}
-        <div className="flex flex-col">
-          <label className={labelBase}>Currency</label>
-          <input
-            type="text"
-            placeholder="NPR"
-            {...register("currency")}
-            className={inputBase}
-          />
-        </div>
-        {/* Amount Fields */}
-        <div className="flex flex-col">
-          <label className={labelBase}>Transaction Amount</label>
-          <input
-            type="number"
-            step="0.01"
-            {...register("transactionAmount")}
-            className={inputBase}
-          />
-        </div>
-
-        <div className="flex flex-col">
-          <label className={labelBase}>Payment Status</label>
-          <select {...register("paymentStatus")} className={inputBase}>
-            <option value="">-- Select --</option>
-            <option value="SUCCESS">SUCCESS</option>
-            <option value="PENDING">PENDING</option>
-            <option value="FAILED">FAILED</option>
-          </select>
-        </div>
-
-        <div className="flex flex-col">
-          <label className={labelBase}>Session Id</label>
+         <div className="flex flex-col">
+          <label className={labelBase}>Session ID</label>
           <input
             type="number"
             {...register("sessionId")}
+            className={
+              inputBase +
+              (sessionIdValue
+                ? " border-blue-500 bg-blue-50 font-semibold text-blue-700"
+                : "")
+            }
+            readOnly={!!selectedSessionId}
+          />
+        </div>
+
+        <div className="flex flex-col">
+          <label className={labelBase}>Overall Status</label>
+          <select {...register("overallStatus")} className={inputBase}>
+            <option value="">ALL</option>
+            <option value="SUCCESS">SUCCESS</option>
+            <option value="PENDING">PENDING</option>
+            <option value="FAILED">FAILED</option>
+            <option value="SUCCESS">REVERSED</option>
+             <option value="SUCCESS">TIME OUT</option>
+          </select>
+        </div>
+
+        {/* Amount Fields */}
+        <div className="flex flex-col">
+          <label className={labelBase}>amount</label>
+          <input
+            type="number"
+            step="0.01"
+            {...register("amount")}
             className={inputBase}
           />
         </div>
 
         {/* Bank Information */}
         <div className="flex flex-col">
-          <label className={labelBase}>Debtor Bank ID</label>
+          <label className={labelBase}>Debtor Bank Name</label>
           <input
-            type="number"
-            {...register("debtorBankId")}
+            type="text"
+            {...register("debtorBankName")}
             className={inputBase}
           />
         </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Debit Bank Account Number</label>
+          <label className={labelBase}>Debtor Account Number</label>
           <input
             type="text"
             {...register("debitBankAccountNumber")}
             className={inputBase}
           />
         </div>
-        <div className="flex flex-col">
-          <label className={labelBase}>Creditor Bank ID</label>
+         <div className="flex flex-col">
+          <label className={labelBase}>Debtor Account Name</label>
           <input
-            type="number"
-            {...register("creditorBankId")}
+            type="text"
+            {...register("debtorAccountName")}
             className={inputBase}
           />
         </div>
         <div className="flex flex-col">
-          <label className={labelBase}>Credit Bank Account Number</label>
+          <label className={labelBase}>Creditor Bank Name</label>
+          <input
+            type="text"
+            {...register("creditorBankName")}
+            className={inputBase}
+          />
+        </div>
+        <div className="flex flex-col">
+          <label className={labelBase}>Creditor Account Number</label>
           <input
             type="text"
             {...register("creditBankAccountNumber")}
             className={inputBase}
           />
         </div>
-
-        {/* Member Information */}
-        {/* <div className="flex flex-col">
-          <label className={labelBase}>Member Name</label>
+         <div className="flex flex-col">
+          <label className={labelBase}>Creditor Account Name</label>
           <input
             type="text"
-            {...register("memberName")}
-            className={inputBase}
-          />
-        </div> */}
-        <div className="flex flex-col">
-          <label className={labelBase}>Member Code</label>
-          <input
-            type="text"
-            {...register("memberCode")}
+            {...register("creditorAccountName")}
             className={inputBase}
           />
         </div>
-
-        {/* Payment Information */}
-        <div className="flex flex-col">
-          <label className={labelBase}>Payment Processor</label>
-          <input
-            type="text"
-            {...register("paymentProcessor")}
-            className={inputBase}
-          />
-        </div>
-        <div className="flex flex-col">
-          <label className={labelBase}>Payer Mobile Number</label>
-          <input
-            type="text"
-            {...register("payerMobileNumber")}
-            className={inputBase}
-          />
-        </div>
-        <div className="flex flex-col">
-          <label className={labelBase}>Payment Instrument Type</label>
-          <input
-            type="text"
-            {...register("paymentInstrumentType")}
-            className={inputBase}
-          />
-        </div>
-
       </div>
 
       {/* Footer buttons */}

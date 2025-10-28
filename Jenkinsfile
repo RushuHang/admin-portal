@@ -10,7 +10,7 @@ pipeline {
         CONTAINER_PORT = "80"
         NODE_PORT="3002"
         CONTAINER_NAME = "admin-portal-client"
-        VITE_API_URL="http://10.0.50.25:8002/api/v1/smartpay"
+        VITE_API_URL="http://10.0.50.25:8003/api/v1/smartpay"
         VITE_API_USER="admin"
         VITE_API_PASS="admin123"
     }

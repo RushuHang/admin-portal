@@ -5,24 +5,26 @@ import Button from "./Button";
 type Props = {
     onApply: (filters: FilterBank) => void;
     onClear?: () => void;
+    onClose?: () => void;
+    defaultValues?: Partial<FilterBank>;
 };
 
-export default function BankFilter({ onApply, onClear }: Props) {
-    const { register, handleSubmit, reset } = useForm<FilterBank>();
+export default function BankFilter({ onApply, onClear, onClose, defaultValues }: Props) {
+    const { register, handleSubmit, reset } = useForm<FilterBank>({
+        defaultValues: defaultValues || {} // Use default values from parent
+    });
 
     const inputBase =
         "h-8 w-full px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 border rounded-md";
     const labelBase = "mb-1 text-sm font-medium text-gray-700";
 
     const submit = (data: FilterBank) => {
-        const parsed: FilterBank = {
-            ...data,
-            accountPaymentEnabled:
-                data.accountPaymentEnabled === "" ? undefined : data.accountPaymentEnabled === "true",
-            mobilePaymentEnabled:
-                data.mobilePaymentEnabled === "" ? undefined : data.mobilePaymentEnabled === "true",
-        };
-        onApply(parsed);
+        const cleaned = Object.fromEntries(
+            Object.entries(data).filter(([_, v]) => v !== "" && v !== undefined)
+        ) as FilterBank;
+
+        onApply(cleaned);
+        onClose?.(); 
     };
 
     const clear = () => {

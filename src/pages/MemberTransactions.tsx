@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import { getMemberByCode } from "../services/memberApi";
 import type { MemberTransaction } from "../types/member";
@@ -32,7 +33,7 @@ export default function MemberTransactions() {
   }, [memberCode]);
 
   if (loading) {
-    return <div className="p-6 text-gray-600">Loading transactions...</div>;
+    return <Loader/>;
   }
 
   return (

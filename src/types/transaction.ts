@@ -1,4 +1,3 @@
-
 export interface ApiEnvelope<T> {
   success: boolean;
   message: string;
@@ -7,34 +6,45 @@ export interface ApiEnvelope<T> {
   total?: number;
 }
 
-export type PaymentStatus = "PENDING" | "SUCCESS" | "FAILED" | string;
+export type PaymentStatus = "PENDING" | "SUCCESS" | "FAILED" | "REVERSED" | string;
 
 export interface Transaction {
   transactionId: number;
   transactionDate: string;
-  clientRequestUniqueId: string;
-  creditBankAccountNumber: string;
-  debitBankAccountNumber: string;
-  currency: string;
-  transactionAmount: number;
-  feeAmount: number | null;
-  customerRemarks: string | null;
-  paymentStatus: PaymentStatus;
-  sessionId: string | null;
-  paymentProcessor: string | null;
-  payerMobileNumber: string | null;
-  paymentInstrumentType: string | null;
+  createdDate:string;
+  memberTransactionId: string;
+  amount: number;
   creditorBankName: string;
   creditorBankCode: string | number;
   debtorBankName: string;
   debtorBankCode: string | number;
-  memberName: string | null;
+  chargeAmount: number;
+  debitStatus:PaymentStatus;
+  creditStatus:PaymentStatus;
+  clientName: string | null;
   memberCode: string | null;
-  categoryName: string | null;
-  categoryCode: string | null;
+  overallStatus: PaymentStatus;
+  sourceMessage?: string | null;
+  destinationMessage?: string | null;
+  currency: string;
+  sessionId: string;
+  networkReferenceId:string;
+  debitBankAccountNumber:number;
+  debtorAccountName:string;
+  creditBankAccountNumber:number;
+  creditorAccountName:string;
+  taxAmount:number | null;
   journal?: Journal[];
   narration?: Narration[];
   properties?: Property[];
+}
+
+export interface PaginatedResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
 }
 
 export interface Narration {
@@ -73,7 +83,6 @@ export interface Journal {
   narrationThree: string | null;
   status: string;
 }
-
 
 export type TransactionResponse = ApiEnvelope<Transaction[]>;
 
