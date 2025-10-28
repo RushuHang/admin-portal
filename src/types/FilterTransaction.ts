@@ -25,7 +25,7 @@ export type FilterTransaction = {
   clientName?: string;
   overallStatus?:"ALL" | "PENDING" | "SUCCESS" | "FAILED" | "REVERSED";
   amount?:number;
-  transactionStatus?: string;
+  // transactionStatus?: string;
 };
 
 

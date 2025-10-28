@@ -30,7 +30,7 @@ export default function TransactionNarration({ transactionId }: { transactionId:
   const headers = Object.keys(narrations[0]) as (keyof typeof narrations[0])[];
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6 max-w-6xl mx-auto">
       <div className="flex mb-4 items-center">
         <h2 className="text-xl font-semibold text-gray-900">Transaction Narrations</h2>
         <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded-full">
@@ -39,7 +39,7 @@ export default function TransactionNarration({ transactionId }: { transactionId:
       </div>
 
       <div className="overflow-x-auto">
-        <table className="min-w-full border border-gray-200 rounded-lg">
+        <table className=" border border-gray-200 rounded-lg">
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200">

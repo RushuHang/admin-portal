@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
 import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import TransactionFilter from "../components/TransactionFilter";
-import { getTransactionById, getTransactions, getTransactionsFilter } from "../services/transactionApi";
+import { getTransactionById, getTransactionsFilter } from "../services/transactionApi";
 import type { FilterTransaction } from "../types/FilterTransaction";
 import type { Transaction } from "../types/transaction";
 import TransactionViewDetail from "./TransactionViewDetail";
@@ -31,6 +31,7 @@ export default function TransactionReport({
   selectedToDate?: string | null;
 }) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [selectedTransactionId, setSelectedTransactionId] = useState<number | null>(null);
@@ -38,88 +39,71 @@ export default function TransactionReport({
   const [detailLoading, setDetailLoading] = useState(false);
   const [active, setActive] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<Partial<FilterTransaction>>({});
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPageSize, setCurrentPageSize] = useState(50);
 
-  const fetchTransactions = async () => {
+  // Single source of truth for fetching transactions
+  const fetchTransactions = async (page: number = currentPage, pageSize: number = currentPageSize) => {
     setLoading(true);
     setError(false);
     try {
-      const data = await getTransactions();
-      setTransactions(data);
+      const data = await getTransactionsFilter(currentFilters, page, pageSize);
+      setTransactions(data.items);
+      setTotal(data.total);
+      setCurrentPage(page);
+      setCurrentPageSize(pageSize);
     } catch (err) {
       console.error("Failed to fetch transactions:", err);
       setError(true);
+      setTransactions([]);
+      setTotal(0);
     } finally {
       setLoading(false);
     }
   };
 
+  // Initial load and when filters change
   useEffect(() => {
-    const fetchInitialTransactions = async () => {
-      setLoading(true);
-      setError(false);
-      try {
-        if (selectedSessionId) {
-          const data = await getTransactionsFilter({ sessionId: Number(selectedSessionId) });
-          setTransactions(data);
-          setActive(true);
-        } else {
-          const data = await getTransactions();
-          setTransactions(data);
-        }
-      } catch (err) {
-        console.error("Failed to fetch transactions:", err);
-        setError(true);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchInitialTransactions();
+    const initialFilters: Partial<FilterTransaction> = {};
+    
+    if (selectedSessionId) {
+      initialFilters.sessionId = Number(selectedSessionId);
+      setActive(true);
+    }
+    
+    setCurrentFilters(initialFilters);
+    setCurrentPage(1); // Reset to page 1
+    fetchTransactions(1, currentPageSize);
   }, [selectedSessionId]);
 
-  const handleApplyFilters = async (filters: FilterTransaction) => {
-    try {
-      setLoading(true);
-      setError(false);
-      const data = await getTransactionsFilter(filters);
-      setTransactions(data);
-      setCurrentFilters(filters);
-      setActive(false);
-    } catch (err) {
-      console.error("Failed to filter transactions:", err);
-      setError(true);
-    } finally {
-      setLoading(false);
+  // Refetch when currentFilters changes (but not on initial mount)
+  useEffect(() => {
+    // Skip the first render (initial mount is handled above)
+    if (Object.keys(currentFilters).length > 0 || !selectedSessionId) {
+      fetchTransactions(1, currentPageSize);
     }
+  }, [currentFilters]);
+
+  const handleApplyFilters = (filters: FilterTransaction) => {
+    setCurrentFilters(filters);
+    setActive(false);
   };
 
-  const handleClearFilters = async () => {
-    try {
-      setLoading(true);
-      setError(false);
-      const data = await getTransactions();
-      setTransactions(data);
-      setCurrentFilters({});
-      setActive(false);
-    } catch (err) {
-      console.error("Failed to reset transactions:", err);
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
+  const handleClearFilters = () => {
+    setCurrentFilters({});
+    setActive(false);
   };
 
-  const handleCloseDetail = () => {
-    setSelectedTransactionId(null);
-    setSelectedTransactionDetail(null);
+  const handlePageChange = (page: number, pageSize: number) => {
+    fetchTransactions(page, pageSize);
   };
 
   const handleRowClick = async (transactionId: number) => {
     if (selectedTransactionId === transactionId) {
-      handleCloseDetail();
+      setSelectedTransactionId(null);
+      setSelectedTransactionDetail(null);
       return;
     }
-
     setSelectedTransactionId(transactionId);
     setDetailLoading(true);
     try {
@@ -127,23 +111,21 @@ export default function TransactionReport({
       setSelectedTransactionDetail(data);
     } catch (err) {
       console.error("Failed to fetch transaction detail:", err);
+      setSelectedTransactionDetail(null);
     } finally {
       setDetailLoading(false);
     }
   };
 
-  if (loading) {
-    return <Loader />;
-  }
+  if (loading && transactions.length === 0) return <Loader />;
 
-  // Empty / Error state
-  if (error || (transactions.length === 0 && !active)) {
+  if (error || (transactions.length === 0 && !active && !loading)) {
     return (
       <div className="p-6">
         <EmptyState
           type={error ? "error" : "no-data"}
           context="transactions"
-          onAction={error ? fetchTransactions : () => setActive(true)}
+          onAction={error ? () => fetchTransactions() : () => setActive(true)}
         />
       </div>
     );
@@ -176,12 +158,23 @@ export default function TransactionReport({
         />
       )}
 
-      {/* Table */}
-      <Pagination data={transactions} initialPageSize={10}>
+      {/* Table with server-side pagination */}
+      <Pagination<Transaction>
+        data={transactions}
+        total={total}
+        initialPageSize={100}
+        pageSizeOptions={[10, 25, 50, 100]}
+        onPageChange={handlePageChange}
+      >
         {(pagedTransactions, startIdx) => (
           <div className="relative mt-5 overflow-y-auto">
+            {loading && (
+              <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-20">
+                <Loader />
+              </div>
+            )}
             <table className="min-w-full border bg-white border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
-              <thead className="text-gray-700 uppercase text-sm ">
+              <thead className="text-gray-700 uppercase text-sm">
                 <tr>
                   <th className="px-3 py-2 bg-gray-200 sticky top-0 z-10 text-center w-[50px]">S.N.</th>
                   <th className="px-3 py-2 bg-gray-200 sticky top-0">Transaction Date</th>
@@ -196,30 +189,24 @@ export default function TransactionReport({
                   <th className="px-3 py-2 bg-gray-200 sticky top-0">Overall</th>
                 </tr>
               </thead>
-
               <tbody className="text-gray-600 text-sm">
                 {pagedTransactions.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={11}
-                      className="text-start px-120 py-10 text-gray-500 italic border-b border-gray-200"
-                    >
+                    <td colSpan={11} className="text-center px-4 py-10 text-gray-500 italic border-b border-gray-200">
                       No transactions found for your filter.
                     </td>
                   </tr>
                 ) : (
                   pagedTransactions.map((transaction, i) => (
-                    <>
+                    <Fragment key={transaction.transactionId}>
                       <tr
-                        key={transaction.transactionId}
                         onClick={() => handleRowClick(transaction.transactionId)}
-                        className={`hover:bg-gray-50 cursor-pointer ${selectedTransactionId === transaction.transactionId ? "bg-blue-50 border-l-4 border-blue-500" : ""
-                          }`}
+                        className={`hover:bg-gray-50 cursor-pointer ${
+                          selectedTransactionId === transaction.transactionId ? "bg-blue-50 border-l-4 border-blue-500" : ""
+                        }`}
                       >
                         <td className="px-3 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
-                        <td className="px-3 py-2 border-b border-gray-200 text-left">
-                          {new Date(transaction.transactionDate).toLocaleString()}
-                        </td>
+                        <td className="px-3 py-2 border-b border-gray-200 text-left">{new Date(transaction.transactionDate).toLocaleString()}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.clientName}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.memberTransactionId}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.amount}</td>
@@ -227,43 +214,27 @@ export default function TransactionReport({
                           <span>{transaction.currency}</span>
                           <span className="p-1.5">{formatNPR(transaction.chargeAmount)}</span>
                         </td>
+                        <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.debtorBankName}</td>
+                        <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.creditorBankName}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">
-                          <div className="">{transaction.debtorBankName}</div>
-                          <div>({transaction.debtorBankCode})</div>
-                        </td>
-                        <td className="px-3 py-2 border-b border-gray-200 text-left">
-                          <div className="">{transaction.creditorBankName}</div>
-                          <div>({transaction.creditorBankCode})</div>
-                        </td>
-                        <td className="px-3 py-2 border-b border-gray-200 text-left">
-                          <span
-                            className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.debitStatus] || "bg-gray-100 text-gray-700"
-                              }`}
-                          >
+                          <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.debitStatus] || "bg-gray-100 text-gray-700"}`}>
                             {transaction.debitStatus}
                           </span>
                         </td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">
-                          <span
-                            className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.creditStatus] || "bg-gray-100 text-gray-700"
-                              }`}
-                          >
+                          <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.creditStatus] || "bg-gray-100 text-gray-700"}`}>
                             {transaction.creditStatus}
                           </span>
                         </td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">
-                          <span
-                            className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.overallStatus] || "bg-gray-100 text-gray-700"
-                              }`}
-                          >
+                          <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.overallStatus] || "bg-gray-100 text-gray-700"}`}>
                             {transaction.overallStatus}
                           </span>
                         </td>
                       </tr>
 
-                      {/* Expandable Detail Row */}
                       {selectedTransactionId === transaction.transactionId && (
-                        <tr key={`detail-${transaction.transactionId}`}>
+                        <tr>
                           <td colSpan={11} className="bg-gray-50 border-b border-gray-200 p-0">
                             {detailLoading ? (
                               <div className="flex justify-center items-center p-6">
@@ -272,20 +243,19 @@ export default function TransactionReport({
                             ) : selectedTransactionDetail ? (
                               <div className="p-6 bg-white border-l-4 border-blue-500">
                                 <div className="flex justify-between items-center mb-4">
-                                  <h3 className="text-lg font-semibold text-gray-800">
-                                    Transaction Details
-                                  </h3>
+                                  <h3 className="text-lg font-semibold text-gray-800">Transaction Details</h3>
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      handleCloseDetail();
+                                      setSelectedTransactionId(null);
+                                      setSelectedTransactionDetail(null);
                                     }}
                                     className="text-gray-500 hover:text-gray-800 p-2 hover:bg-gray-100 rounded"
                                   >
                                     <i className="pi pi-times text-sm"></i>
                                   </button>
                                 </div>
-                                <TransactionViewDetail transaction={selectedTransactionDetail} onClose={handleCloseDetail} />
+                                <TransactionViewDetail transaction={selectedTransactionDetail} onClose={() => setSelectedTransactionId(null)} />
                               </div>
                             ) : (
                               <div className="text-gray-500 p-6 text-center">No detail found.</div>
@@ -293,7 +263,7 @@ export default function TransactionReport({
                           </td>
                         </tr>
                       )}
-                    </>
+                    </Fragment>
                   ))
                 )}
               </tbody>

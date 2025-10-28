@@ -206,13 +206,14 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
         </div>
 
         <div className="flex flex-col">
-          <label className={labelBase}>Transaction Status</label>
-          <select {...register("transactionStatus")} className={inputBase}>
+          <label className={labelBase}>Overall Status</label>
+          <select {...register("overallStatus")} className={inputBase}>
             <option value="">ALL</option>
             <option value="SUCCESS">SUCCESS</option>
             <option value="PENDING">PENDING</option>
             <option value="FAILED">FAILED</option>
             <option value="SUCCESS">REVERSED</option>
+             <option value="SUCCESS">TIME OUT</option>
           </select>
         </div>
 

@@ -31,7 +31,7 @@ export default function TransactionProperties({ transactionId }: { transactionId
   const headers = Object.keys(properties[0]) as (keyof typeof properties[0])[];
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6 max-w-6xl mx-auto">
       <div className="flex mb-4 items-center">
         <h2 className="text-xl font-semibold text-gray-900">Transaction Properties</h2>
         <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded-full">
