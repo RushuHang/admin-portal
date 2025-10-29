@@ -5,7 +5,7 @@ import { userVerify } from "../../services/userVerifyApi";
 import { useEffect, useRef, useState } from "react";
 import LoginSlider from "../../components/LoginSlider";
 
-// 👇 NEW: RTK bits
+// NEW: RTK bits
 import { useDispatch } from "react-redux";
 import { login } from "../../features/auth/authSlice";
 
@@ -23,10 +23,10 @@ const OTP_LENGTH = 6;
 export default function OtpPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const dispatch = useDispatch(); // 👈 NEW
+  const dispatch = useDispatch(); // NEW
 
   const { username, password, from } = (location.state || {}) as NavState;
-  const backTo = from?.pathname || "/"; // 👈 NEW: return target (fallback "/")
+  const backTo = from?.pathname || "/"; // NEW: return target (fallback "/")
 
   const {
     register,
@@ -50,7 +50,7 @@ export default function OtpPage() {
     trigger("otp");
   }, [cells, setValue, trigger]);
 
-  // 🔐 VERIFY → SAVE TOKEN IN RTK → GO BACK
+  //  VERIFY → SAVE TOKEN IN RTK → GO BACK
   const onSubmit = async (data: OtpFormValues) => {
     try {
       const res = await userVerify({
@@ -59,9 +59,10 @@ export default function OtpPage() {
         otp: data.otp,
       });
 
-      // 👇 Adjust these lines to match your real API shape
+      //  Adjust these lines to match your real API shape
       // Try common fields: res.token, res.data.token, res.accessToken, etc.
       const token = res?.data?.accessToken;
+      // console.log(res);
 
       if (res?.success && token) {
         // Save token to Redux (this unlocks protected routes)
