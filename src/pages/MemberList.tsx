@@ -7,15 +7,7 @@ import Loader from "../components/Loader";
 import MemberFilter from "../components/MemberFilter";
 import Pagination from "../components/Pagination";
 import { getMemberFilter, getMembers } from "../services/memberApi";
-import type { Member } from "../types/member";
-
-type MemberFilterValues = Partial<{
-  memberName: string;
-  memberCode: string;
-  status: "ACTIVE" | "INACTIVE" | "";
-  accountPaymentEnabled: boolean | "";
-  mobilePaymentEnabled: boolean | "";
-}>;
+import type { Member, MemberFilterValues } from "../types/member";
 
 export default function MemberList() {
   const [members, setMembers] = useState<Member[]>([]);

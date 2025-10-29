@@ -6,11 +6,33 @@ import TransactionOverview from "./TransactionOverview";
 import TransactionProperties from "./TransactionProperties";
 
 interface TransactionDetailTabsProps {
-  transaction: Transaction;
-  onClose: () => void;
+  transaction?: Transaction;
+  onClose?: () => void;
 }
 
-export default function TransactionViewDetail({ transaction, onClose }: TransactionDetailTabsProps) {
+const handleStatusUpdate = async (
+  transactionId: number, 
+  statusType: 'debit' | 'credit', 
+  newStatus: 'SUCCESS' | 'FAILED'
+) => {
+  try {
+    // Call your API to update the status
+    // await api.patch(`/transaction/${transactionId}/status`, {
+    //   statusType,
+    //   newStatus
+    // });
+    
+    // Refresh the transaction data
+    // await refetchTransaction();
+    
+    console.log(`Updating ${statusType} status to ${newStatus} for transaction ${transactionId}`);
+  } catch (error) {
+    console.error('Failed to update status:', error);
+  }
+};
+
+
+export default function TransactionViewDetail({ transaction }: TransactionDetailTabsProps) {
   const [activeSection, setActiveSection] = useState<string>("overview");
 
   if (!transaction || !transaction.transactionId) {
@@ -24,7 +46,7 @@ export default function TransactionViewDetail({ transaction, onClose }: Transact
         <div className="grid grid-cols-4 gap-2">
           {[
             { id: "overview", label: "Overview", icon: "pi-file" },
-            { id: "journal", label: "Transaction Logs", icon: "pi-list" },
+            { id: "journal", label: "Journals", icon: "pi-list" },
             { id: "narration", label: "Narrations", icon: "pi-align-left" },
             { id: "properties", label: "Properties", icon: "pi-cog" },
           ].map((tab) => {
@@ -50,7 +72,9 @@ export default function TransactionViewDetail({ transaction, onClose }: Transact
 
       {/* Section Content */}
       <div className="mt-6">
-        {activeSection === "overview" && <TransactionOverview transaction={transaction} />}
+        {activeSection === "overview" &&(
+          <TransactionOverview transaction={transaction} onStatusUpdate={handleStatusUpdate} />
+        )}
         {activeSection === "journal" && (
           <TransactionJournal transactionId={transaction.transactionId} />
         )}

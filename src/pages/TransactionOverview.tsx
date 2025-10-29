@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import type { Transaction } from '../types/transaction';
 
 interface TransactionOverviewProps {
   transaction: Transaction;
+  onStatusUpdate?: (transactionId: number, statusType: 'debit' | 'credit', newStatus: 'SUCCESS' | 'FAILED') => void;
 }
 
-const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }) => {
+const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction, onStatusUpdate }) => {
+  const [isUpdating, setIsUpdating] = useState<'debit' | 'credit' | null>(null);
+
   const formatCurrency = (amount: number | null): string => {
     if (amount === null || amount === undefined) return '—';
     return `Rs. ${amount.toLocaleString('en-IN', {
@@ -35,6 +39,21 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
       default:
         return 'bg-gray-100 text-gray-700';
     }
+  };
+
+  const handleStatusUpdate = async (statusType: 'debit' | 'credit', newStatus: 'SUCCESS' | 'FAILED') => {
+    if (onStatusUpdate) {
+      setIsUpdating(statusType);
+      try {
+        await onStatusUpdate(transaction.transactionId, statusType, newStatus);
+      } finally {
+        setIsUpdating(null);
+      }
+    }
+  };
+
+  const isPending = (status: string | null) => {
+    return !status || status?.toUpperCase() === 'PENDING';
   };
 
   return (
@@ -98,6 +117,39 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
                   </span>
                 </div>
               </div>
+
+              {/* Debit Status Update Card */}
+              {isPending(transaction.debitStatus) && (
+                <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <div className="flex items-start gap-2 mb-3">
+                    <svg className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    <div className="flex-1">
+                      <h4 className="text-sm font-semibold text-yellow-800">Update Debit Status</h4>
+                      <p className="text-xs text-yellow-700 mt-1">
+                        The debit status is pending. Please manually update the status.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleStatusUpdate('debit', 'FAILED')}
+                      disabled={isUpdating === 'debit'}
+                      className="flex-1 px-3 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isUpdating === 'debit' ? 'Updating...' : 'Mark as Failed'}
+                    </button>
+                    <button
+                      onClick={() => handleStatusUpdate('debit', 'SUCCESS')}
+                      disabled={isUpdating === 'debit'}
+                      className="flex-1 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isUpdating === 'debit' ? 'Updating...' : 'Mark as Success'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -125,6 +177,39 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction }
                   </span>
                 </div>
               </div>
+
+              {/* Credit Status Update Card */}
+              {isPending(transaction.creditStatus) && (
+                <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <div className="flex items-start gap-2 mb-3">
+                    <svg className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    <div className="flex-1">
+                      <h4 className="text-sm font-semibold text-yellow-800">Update Credit Status</h4>
+                      <p className="text-xs text-yellow-700 mt-1">
+                        The credit status is pending. Please manually update the status.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleStatusUpdate('credit', 'FAILED')}
+                      disabled={isUpdating === 'credit'}
+                      className="flex-1 px-3 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isUpdating === 'credit' ? 'Updating...' : 'Mark as Failed'}
+                    </button>
+                    <button
+                      onClick={() => handleStatusUpdate('credit', 'SUCCESS')}
+                      disabled={isUpdating === 'credit'}
+                      className="flex-1 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isUpdating === 'credit' ? 'Updating...' : 'Mark as Success'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

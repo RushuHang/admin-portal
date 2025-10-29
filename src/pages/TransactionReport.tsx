@@ -91,12 +91,13 @@ export default function TransactionReport({
 
   const handleClearFilters = () => {
     setCurrentFilters({});
-    setActive(false);
+    setActive(true);
   };
 
-  const handlePageChange = (page: number, pageSize: number) => {
-    fetchTransactions(page, pageSize);
+  const handlePageChange = async (page?: number, pageSize?: number) => {
+  await fetchTransactions(page ?? currentPage, pageSize ?? currentPageSize);
   };
+
 
   const handleRowClick = async (transactionId: number) => {
     if (selectedTransactionId === transactionId) {
@@ -119,17 +120,17 @@ export default function TransactionReport({
 
   if (loading && transactions.length === 0) return <Loader />;
 
-  if (error || (transactions.length === 0 && !active && !loading)) {
-    return (
-      <div className="p-6">
-        <EmptyState
-          type={error ? "error" : "no-data"}
-          context="transactions"
-          onAction={error ? () => fetchTransactions() : () => setActive(true)}
-        />
-      </div>
-    );
-  }
+  if (error) {
+  return (
+    <div className="p-6">
+      <EmptyState
+        type="error"
+        context="transactions"
+        onAction={() => fetchTransactions()}
+      />
+    </div>
+  );
+}
 
   return (
     <div className="py-4 px-2 space-y-6">
@@ -162,7 +163,7 @@ export default function TransactionReport({
       <Pagination<Transaction>
         data={transactions}
         total={total}
-        initialPageSize={100}
+        initialPageSize={50}
         pageSizeOptions={[10, 25, 50, 100]}
         onPageChange={handlePageChange}
       >

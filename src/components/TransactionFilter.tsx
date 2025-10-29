@@ -3,7 +3,6 @@ import { useForm } from "react-hook-form";
 import type { FilterTransaction } from "../types/FilterTransaction";
 import Button from "./Button";
 
-
 type Props = {
   onApply: (filters: FilterTransaction) => void;
   onClear?: () => void;
@@ -36,14 +35,21 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
     }
   }, [selectedSessionId, setValue, reset]);
 
+  // useEffect(() => {
+  //   if (selectedFromDate) {
+  //     setValue("fromDate", selectedFromDate);
+  //   }
+  //   if (selectedToDate) {
+  //     setValue("toDate", selectedToDate);
+  //   }
+  // }, [selectedFromDate, selectedToDate, setValue]);
   useEffect(() => {
-    if (selectedFromDate) {
-      setValue("fromDate", selectedFromDate);
-    }
-    if (selectedToDate) {
-      setValue("toDate", selectedToDate);
-    }
-  }, [selectedFromDate, selectedToDate, setValue]);
+  if (selectedFromDate && selectedToDate) {
+    setValue("dateRange", "custom");
+    setValue("fromDate", selectedFromDate);
+    setValue("toDate", selectedToDate);
+  }
+}, [selectedFromDate, selectedToDate, setValue]);
 
   const submit = (data: FilterTransaction) => {
     const cleaned = Object.fromEntries(
@@ -72,7 +78,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
       memberTransactionId: "",
       networkReferenceId: "",
       sessionId: undefined,
-      transactionStatus: "",
+      overallStatus:undefined,
       amount: undefined,
       debtorBankName: "",
       debitBankAccountNumber: "",
@@ -99,6 +105,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
         <div className="flex flex-col">
           <label className={labelBase}>Date Range</label>
           <select {...register("dateRange")} className={inputBase}>
+            <option value="">-- Select --</option>
             <option value="today">Today</option>
             <option value="custom">Custom</option>
           </select>
@@ -155,7 +162,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
         )}
 
         <div className="flex flex-col">
-          <label className={labelBase}>Client Name</label>
+          <label className={labelBase}>Member Name</label>
           <select {...register("clientName")} className={inputBase}>
             <option value="City Remit">City Express</option>
             {/* <option value="custom">IME</option>
@@ -180,14 +187,14 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
             className={inputBase}
           />
         </div>
-        <div className="flex flex-col">
+        {/* <div className="flex flex-col">
           <label className={labelBase}>Network Reference ID</label>
           <input
             type="text"
             {...register("networkReferenceId")}
             className={inputBase}
           />
-        </div>
+        </div> */}
 
         {/* Currency & Status */}
          <div className="flex flex-col">
@@ -218,7 +225,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
         </div>
 
         {/* Amount Fields */}
-        <div className="flex flex-col">
+        {/* <div className="flex flex-col">
           <label className={labelBase}>amount</label>
           <input
             type="number"
@@ -226,7 +233,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
             {...register("amount")}
             className={inputBase}
           />
-        </div>
+        </div> */}
 
         {/* Bank Information */}
         <div className="flex flex-col">
