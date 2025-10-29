@@ -72,7 +72,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
       memberTransactionId: "",
       networkReferenceId: "",
       sessionId: undefined,
-      transactionStatus: "",
+      // transactionStatus: "",
       amount: undefined,
       debtorBankName: "",
       debitBankAccountNumber: "",
@@ -155,7 +155,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
         )}
 
         <div className="flex flex-col">
-          <label className={labelBase}>Client Name</label>
+          <label className={labelBase}>Member Name</label>
           <select {...register("clientName")} className={inputBase}>
             <option value="City Remit">City Express</option>
             {/* <option value="custom">IME</option>
@@ -180,14 +180,14 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
             className={inputBase}
           />
         </div>
-        <div className="flex flex-col">
+        {/* <div className="flex flex-col">
           <label className={labelBase}>Network Reference ID</label>
           <input
             type="text"
             {...register("networkReferenceId")}
             className={inputBase}
           />
-        </div>
+        </div> */}
 
         {/* Currency & Status */}
          <div className="flex flex-col">
@@ -218,7 +218,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
         </div>
 
         {/* Amount Fields */}
-        <div className="flex flex-col">
+        {/* <div className="flex flex-col">
           <label className={labelBase}>amount</label>
           <input
             type="number"
@@ -226,7 +226,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
             {...register("amount")}
             className={inputBase}
           />
-        </div>
+        </div> */}
 
         {/* Bank Information */}
         <div className="flex flex-col">
