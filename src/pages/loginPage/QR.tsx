@@ -26,28 +26,28 @@ export default function QrTotp({
     }
   }, [qrString]);
 
-  const downloadPNG = () => {
-    if (!dlRef.current) return;
-    // Convert the SVG to PNG for download
-    const svg = dlRef.current;
-    const xml = new XMLSerializer().serializeToString(svg);
-    const svg64 = window.btoa(unescape(encodeURIComponent(xml)));
-    const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement("canvas");
-      // match your size
-      canvas.width = 256;
-      canvas.height = 256;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      ctx.drawImage(image, 0, 0);
-      const link = document.createElement("a");
-      link.download = "totp-qr.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    };
-    image.src = "data:image/svg+xml;base64," + svg64;
-  };
+  // const downloadPNG = () => {
+  //   if (!dlRef.current) return;
+  //   // Convert the SVG to PNG for download
+  //   const svg = dlRef.current;
+  //   const xml = new XMLSerializer().serializeToString(svg);
+  //   const svg64 = window.btoa(unescape(encodeURIComponent(xml)));
+  //   const image = new Image();
+  //   image.onload = () => {
+  //     const canvas = document.createElement("canvas");
+  //     // match your size
+  //     canvas.width = 256;
+  //     canvas.height = 256;
+  //     const ctx = canvas.getContext("2d");
+  //     if (!ctx) return;
+  //     ctx.drawImage(image, 0, 0);
+  //     const link = document.createElement("a");
+  //     link.download = "totp-qr.png";
+  //     link.href = canvas.toDataURL("image/png");
+  //     link.click();
+  //   };
+  //   image.src = "data:image/svg+xml;base64," + svg64;
+  // };
 
   if (error) {
     return <div className="p-4 rounded-md bg-red-50 text-red-700">{error}</div>;
@@ -68,7 +68,7 @@ export default function QrTotp({
         />
       </div>
 
-      <div className="flex items-center gap-8 text-sm">
+      {/* <div className="flex items-center gap-8 text-sm">
         <button
           onClick={() => navigator.clipboard.writeText(qrString)}
           className="px-3 py-1.5 rounded-md bg-black text-white"
@@ -78,14 +78,14 @@ export default function QrTotp({
         <button onClick={downloadPNG} className="px-3 py-1.5 rounded-md border">
           Download QR (PNG)
         </button>
-      </div>
+      </div> */}
 
-      <details className="mt-2 text-xs opacity-80">
+      {/* <details className="mt-2 text-xs opacity-80">
         <summary>What happens when I scan?</summary>
         Scanning this QR in an authenticator app adds your TOTP profile. The app
         will display a 6-digit code that changes every 30s. Your server should
         verify those codes during login/2FA.
-      </details>
+      </details> */}
     </div>
   );
 }

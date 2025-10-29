@@ -60,11 +60,7 @@ export default function OtpPage() {
 
       // 👇 Adjust these lines to match your real API shape
       // Try common fields: res.token, res.data.token, res.accessToken, etc.
-      const token =
-        res?.token ||
-        res?.accessToken ||
-        res?.data?.token ||
-        res?.data?.accessToken;
+      const token = res?.data?.accessToken;
 
       if (res?.success && token) {
         // Save token to Redux (this unlocks protected routes)

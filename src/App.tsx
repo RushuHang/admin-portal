@@ -23,9 +23,9 @@ const MemberList = lazy(() => import("./pages/MemberList"));
 const Session = lazy(() => import("./pages/Session"));
 
 // existing public pages
-const LoginPage = lazy(() => import("./pages/loginPage/LoginPage"));
-const QRPage = lazy(() => import("./pages/loginPage/QRpage"));
-const OTPPage = lazy(() => import("./pages/loginPage/OtpPage"));
+const LoginPage = lazy(() => import("./pages/loginPage/LoginPage2"));
+const QRPage = lazy(() => import("./pages/loginPage/QR2page"));
+const OTPPage = lazy(() => import("./pages/loginPage/OtpPage2"));
 
 function PageLoader() {
   return <Loader />;
@@ -81,3 +81,21 @@ export default function App() {
     </Router>
   );
 }
+// import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
+// import LoginPage2 from "./pages/loginPage/LoginPage2";
+// import QR2page from "./pages/loginPage/QR2page";
+// import OtpPage2 from "./pages/loginPage/OtpPage2";
+
+// export default function App() {
+//   return (
+//     <Router>
+//       <Routes>
+//         <Route path="/login" element={<LoginPage2 />} />
+
+//         <Route path="/qr" element={<QR2page />} />
+//         <Route path="/otp" element={<OtpPage2 />} />
+//       </Routes>
+//     </Router>
+//   );
+// }
