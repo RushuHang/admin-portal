@@ -62,7 +62,7 @@ export default function LoginPage() {
       localStorage.setItem("accessToken", res.accessToken);
 
       // If backend sends QR string for MFA
-      navigate("/qrpage", {
+      navigate("/qr", {
         state: {
           qrString: res.qrstring,
           username: res.username,

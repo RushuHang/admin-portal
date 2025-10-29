@@ -25,7 +25,7 @@ export default function QrPage() {
   }, [qrString, navigate]);
 
   const GotoOTP = () => {
-    navigate("/otpPage", {
+    navigate("/otp", {
       state: { qrString, username, accessToken, password },
     });
   };
