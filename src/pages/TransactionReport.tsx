@@ -91,7 +91,7 @@ export default function TransactionReport({
 
   const handleClearFilters = () => {
     setCurrentFilters({});
-    setActive(false);
+    setActive(true);
   };
 
   const handlePageChange = async (page?: number, pageSize?: number) => {

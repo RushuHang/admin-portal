@@ -90,7 +90,7 @@ export default function BankDetail() {
       const res = await getBanks();
       setBanks(res.data);
       setCurrentFilters({});
-      setActive(false);
+      setActive(true);
     } catch (err) {
       console.error("Failed to reset banks:", err);
       setError(true);
