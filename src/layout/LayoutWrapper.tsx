@@ -19,7 +19,9 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
           <div className="sticky top-0 z-20">
             <Navbar />
           </div>
-          <main className="flex-1 overflow-y-auto p-4 bg-light-blue">{children}</main>
+          <main className="flex-1 overflow-y-auto p-4 bg-light-blue">
+            {children}
+          </main>
         </div>
       </div>
       <Footer />

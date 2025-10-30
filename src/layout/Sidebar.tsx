@@ -42,9 +42,7 @@ const menuItems: MenuItem[] = [
   {
     label: "Members",
     icon: "pi pi-users",
-    children: [
-      { label: "Member List", url: "/members/member-list" },
-    ],
+    children: [{ label: "Member List", url: "/members/member-list" }],
   },
   {
     label: "Settlement",
@@ -120,7 +118,9 @@ export default function Sidebar() {
   const renderSubMenu = (items: SubMenuItem[], level = 1) => {
     return (
       <div
-        className={`ml-${level * 3} mt-1 space-y-1 border-l pl-3 border-primary-blue`}
+        className={`ml-${
+          level * 3
+        } mt-1 space-y-1 border-l pl-3 border-primary-blue`}
       >
         {items.map((child) => {
           const isOpen = openMenus.includes(child.label);
@@ -194,7 +194,9 @@ export default function Sidebar() {
       {/* Header with collapse button */}
       <div
         className={`flex ${
-          collapsed ? "flex-col items-center gap-2" : "flex-row justify-between items-center"
+          collapsed
+            ? "flex-col items-center gap-2"
+            : "flex-row justify-between items-center"
         } mb-4`}
       >
         <img
