@@ -153,7 +153,7 @@ export default function OtpPage() {
       </div>
 
       {/* login */}
-      <div className="bg-white px-8 flex items-center absolute top-20 right-15 h-[550px] w-[400px] shadow-lg rounded-2xl">
+      <div className="bg-white px-8 flex items-center absolute top-[10dvh] right-[5dvw] h-[80dvh] w-[30dvw] shadow-lg rounded-2xl">
         <div className="mx-auto">
           <h2 className="text-3xl font-bold text-slate-800">
             OTP Verification

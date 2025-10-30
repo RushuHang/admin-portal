@@ -38,7 +38,7 @@ export default function QrPage() {
       </div>
 
       {/* login */}
-      <div className="bg-white px-8 flex flex-col items-center justify-center absolute top-20 right-15 h-[550px] w-[400px] shadow-lg rounded-2xl">
+      <div className="bg-white px-8 flex flex-col items-center justify-center absolute top-[10dvh] right-[5dvw] h-[80dvh] w-[30dvw] shadow-lg rounded-2xl">
         {qrString ? (
           <QrTotp qrString={qrString} />
         ) : (

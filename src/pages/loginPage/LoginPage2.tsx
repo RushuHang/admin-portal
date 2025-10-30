@@ -91,7 +91,7 @@ export default function LoginPage() {
       </div>
 
       {/* login */}
-      <div className="bg-white px-8 flex items-center absolute top-20 right-15 h-[550px] w-[400px] shadow-lg rounded-2xl">
+      <div className="bg-white px-8 flex items-center absolute top-[10dvh] right-[5dvw] h-[80dvh] w-[30dvw] shadow-lg rounded-2xl">
         <div className="mx-auto">
           <h2 className="text-2xl font-bold text-slate-800">Login</h2>
           <p className="mt-1 text-sm text-slate-500">
@@ -99,7 +99,6 @@ export default function LoginPage() {
           </p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4">
-            {/* Username / Email */}
             <div>
               <label
                 htmlFor="username"
@@ -126,9 +125,6 @@ export default function LoginPage() {
                 </p>
               )}
             </div>
-
-            {/* Password */}
-            {/* Password */}
             <div className="relative">
               <label
                 htmlFor="password"
@@ -151,7 +147,6 @@ export default function LoginPage() {
                 placeholder="Enter your password"
               />
 
-              {/* PrimeReact Eye Icon */}
               <button
                 aria-label="eye"
                 type="button"
@@ -171,7 +166,6 @@ export default function LoginPage() {
                 </p>
               )}
             </div>
-            {/* Remember & Forgot */}
             <div className="flex items-center justify-between pt-1">
               <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-600 select-none">
                 <input
@@ -189,7 +183,6 @@ export default function LoginPage() {
               </a>
             </div>
 
-            {/* Submit */}
             <Button
               type="submit"
               className="w-full justify-center disabled:opacity-60"
@@ -197,7 +190,6 @@ export default function LoginPage() {
               {isSubmitting ? "Signing in..." : "Log in"}
             </Button>
 
-            {/* Optional global form error slot */}
             {!isValid && (
               <p className="text-xs text-slate-500 mt-2">
                 Fix the highlighted fields to continue.
@@ -218,7 +210,6 @@ export default function LoginPage() {
             <span />
           </div>
 
-          {/* Optional tiny footer for compliance tone */}
           <p className="mt-6 text-xs text-slate-400">
             Authorized use only. Activity may be monitored and audited.
           </p>
