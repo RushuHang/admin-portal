@@ -1,25 +1,34 @@
-import { createSlice } from "@reduxjs/toolkit";
+// src/features/auth/authSlice.ts
 
-type AuthState = { token: string | null };
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-const initialState: AuthState = { token: null };
+export type AuthState = {
+  token: string | null;
+  remember?: boolean; // controls where we persist
+};
+
+const initialState: AuthState = {
+  token: null,
+  remember: false,
+};
 
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    login(state, action) {
-      state.token = action.payload; // payload is the token string
+    loginSuccess: (
+      state,
+      action: PayloadAction<{ token: string; remember?: boolean }>
+    ) => {
+      state.token = action.payload.token;
+      state.remember = !!action.payload.remember;
     },
-    logout(state) {
+    logout: (state) => {
       state.token = null;
+      state.remember = false;
     },
   },
 });
 
-export const { login, logout } = authSlice.actions;
+export const { loginSuccess, logout } = authSlice.actions;
 export default authSlice.reducer;
-
-// selectors
-export const selectAuth = (state: any) => state.auth as AuthState;
-export const selectIsAuthed = (state: any) => !!(state.auth as AuthState).token;
