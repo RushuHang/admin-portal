@@ -11,7 +11,6 @@ export async function getTransactionsFilter(
   pageSize = 10
 ): Promise<{ items: Transaction[]; total: number }> {
   const payload = toTxnQuery(filters);
-
   try {
     const res = await api.post<ApiEnvelope<Transaction[]>>(
       `/transaction?page=${page}&pageSize=${pageSize}`,
@@ -49,6 +48,13 @@ export async function getTransactionsFilter(
   }
 }
 
+export async function getMemberNames(): Promise<string[]> {
+  const res = await api.get<{ success: boolean; data: string[] }>(
+    "/member/names"
+  );
+  return res.data.data || [];
+}
+
 // Get one transaction by ID
 export async function getTransactionById(id: number): Promise<Transaction> {
   const res = await api.post<ApiEnvelope<Transaction>>(`/transaction/${id}`);
@@ -56,10 +62,6 @@ export async function getTransactionById(id: number): Promise<Transaction> {
 }
 
 // Get all transactions
-// export async function getTransactions(): Promise<Transaction[]> {
-//   const res = await api.post<ApiEnvelope<Transaction[]>>("/transaction");
-//   return res.data.data;
-// }
 export async function getTransactions(page = 1, pageSize = 100): Promise<Transaction[]> {
   const res = await api.post<ApiEnvelope<Transaction[]>>(
     `/transaction?page=${page}&pageSize=${pageSize}`
