@@ -179,7 +179,7 @@ export default function TransactionReport({
                 <tr>
                   <th className="px-3 py-2 bg-gray-200 sticky top-0 z-10 text-center w-[50px]">S.N.</th>
                   <th className="px-3 py-2 bg-gray-200 sticky top-0">Transaction Date</th>
-                  <th className="px-3 py-2 bg-gray-200 sticky top-0">Client Name</th>
+                  <th className="px-3 py-2 bg-gray-200 sticky top-0">Member Name</th>
                   <th className="px-3 py-2 bg-gray-200 sticky top-0">Member Transaction Id</th>
                   <th className="px-3 py-2 bg-gray-200 sticky top-0">Amount</th>
                   <th className="px-3 py-2 bg-gray-200 sticky top-0">Charge Amount</th>
@@ -208,7 +208,7 @@ export default function TransactionReport({
                       >
                         <td className="px-3 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{new Date(transaction.transactionDate).toLocaleString()}</td>
-                        <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.clientName}</td>
+                        <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.memberName}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.memberTransactionId}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.amount}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-right">

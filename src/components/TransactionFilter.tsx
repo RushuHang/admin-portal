@@ -84,7 +84,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
       dateRange: "",
       fromDate: "",
       toDate: "",
-      clientName: "",
+      memberName: "",
       transactionId: undefined,
       memberTransactionId: "",
       networkReferenceId: "",
@@ -174,7 +174,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
 
         <div className="flex flex-col">
           <label className={labelBase}>Member Name</label>
-          <select {...register("clientName")} className={inputBase}>
+          <select {...register("memberName")} className={inputBase}>
             <option value="">-- Select Member --</option>
             {loadingMembers ? (
               <option disabled>Loading...</option>

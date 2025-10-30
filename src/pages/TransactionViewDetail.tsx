@@ -12,7 +12,7 @@ interface TransactionDetailTabsProps {
 
 const handleStatusUpdate = async (
   transactionId: number, 
-  statusType: 'debit' | 'credit', 
+  statusType: 'debit' | 'credit',
   newStatus: 'SUCCESS' | 'FAILED'
 ) => {
   try {
