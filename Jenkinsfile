@@ -10,9 +10,11 @@ pipeline {
         CONTAINER_PORT = "80"
         NODE_PORT="3002"
         CONTAINER_NAME = "admin-portal-client"
-        VITE_API_URL="http://10.0.50.25:8003/api/v1/smartpay"
+        VITE_API_URL="http://10.0.50.25:8002/api/v1/smartpay"
+        VITE_API_URL_AUTH="http://10.0.50.25:8002/api/v1"
         VITE_API_USER="admin"
         VITE_API_PASS="admin123"
+        VITE_SESSION_API_URL="http://10.0.22.5:8090/api/v1"
     }
     stages {
         stage('Build Docker Image') {
@@ -21,6 +23,8 @@ pipeline {
                 docker build -t ${IMAGE_NAME}:${IMAGE_TAG} \
                 --build-arg VITE_API_URL=${VITE_API_URL} \
                 --build-arg VITE_API_USER=${VITE_API_USER} \
+                --build-arg VITE_API_URL_AUTH=${VITE_API_URL_AUTH} \
+                --build-arg VITE_SESSION_API_URL=${VITE_SESSION_API_URL} \
                 --build-arg VITE_API_PASS=${VITE_API_PASS} .
                 """
             }

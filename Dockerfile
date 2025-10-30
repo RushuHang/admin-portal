@@ -18,19 +18,19 @@ RUN if [ -z "$VITE_API_URL" ]; then \
 echo "Error: VITE_API_URL build argument is required" >&2 && exit 1; \
 fi
 
-ARG VITE_API_USER
-ENV VITE_API_USER=${VITE_API_USER}
+ARG VITE_SESSION_API_URL
+ENV VITE_SESSION_API_URL=${VITE_SESSION_API_URL}
 
-RUN if [ -z "$VITE_API_USER" ]; then \
-echo "Error: VITE_API_USER build argument is required" >&2 && exit 1; \
+RUN if [ -z "$VITE_SESSION_API_URL" ]; then \
+echo "Error: VITE_SESSION_API_URL build argument is required" >&2 && exit 1; \
 fi
 
-ARG VITE_API_PASS
-ENV VITE_API_PASS=${VITE_API_PASS}
+# ARG VITE_API_PASS
+# ENV VITE_API_PASS=${VITE_API_PASS}
 
-RUN if [ -z "$VITE_API_PASS" ]; then \
-  echo "Error: VITE_API_PASS build argument is required" >&2 && exit 1; \
-  fi
+# RUN if [ -z "$VITE_API_PASS" ]; then \
+#   echo "Error: VITE_API_PASS build argument is required" >&2 && exit 1; \
+  # fi
 
 # Build the Vite app
 RUN npm run build
