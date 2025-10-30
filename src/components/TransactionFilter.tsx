@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { getMemberNames } from "../services/transactionApi";
 import type { FilterTransaction } from "../types/FilterTransaction";
 import Button from "./Button";
 
@@ -14,9 +15,27 @@ type Props = {
 };
 
 export default function TransactionFilter({ onApply, onClear, onClose, selectedSessionId, selectedFromDate, selectedToDate, defaultValues, }: Props) {
-   const { register, handleSubmit, reset, setValue, watch } = useForm<FilterTransaction>({
-    defaultValues: defaultValues || {}, 
+  const { register, handleSubmit, reset, setValue, watch } = useForm<FilterTransaction>({
+    defaultValues: defaultValues || {},
   });
+
+  const [memberNames, setMemberNames] = useState<string[]>([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
+
+  useEffect(() => {
+    const fetchMemberNames = async () => {
+      try {
+        setLoadingMembers(true);
+        const names = await getMemberNames();
+        setMemberNames(names);
+      } catch (error) {
+        console.error("Failed to load member names:", error);
+      } finally {
+        setLoadingMembers(false);
+      }
+    };
+    fetchMemberNames();
+  }, []);
 
   const inputBase =
     "h-8 w-full px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 border rounded-md";
@@ -35,21 +54,13 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
     }
   }, [selectedSessionId, setValue, reset]);
 
-  // useEffect(() => {
-  //   if (selectedFromDate) {
-  //     setValue("fromDate", selectedFromDate);
-  //   }
-  //   if (selectedToDate) {
-  //     setValue("toDate", selectedToDate);
-  //   }
-  // }, [selectedFromDate, selectedToDate, setValue]);
   useEffect(() => {
-  if (selectedFromDate && selectedToDate) {
-    setValue("dateRange", "custom");
-    setValue("fromDate", selectedFromDate);
-    setValue("toDate", selectedToDate);
-  }
-}, [selectedFromDate, selectedToDate, setValue]);
+    if (selectedFromDate && selectedToDate) {
+      setValue("dateRange", "custom");
+      setValue("fromDate", selectedFromDate);
+      setValue("toDate", selectedToDate);
+    }
+  }, [selectedFromDate, selectedToDate, setValue]);
 
   const submit = (data: FilterTransaction) => {
     const cleaned = Object.fromEntries(
@@ -78,7 +89,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
       memberTransactionId: "",
       networkReferenceId: "",
       sessionId: undefined,
-      overallStatus:undefined,
+      overallStatus: undefined,
       amount: undefined,
       debtorBankName: "",
       debitBankAccountNumber: "",
@@ -164,9 +175,16 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
         <div className="flex flex-col">
           <label className={labelBase}>Member Name</label>
           <select {...register("clientName")} className={inputBase}>
-            <option value="City Remit">City Express</option>
-            {/* <option value="custom">IME</option>
-            <option value="custom">Remit</option> */}
+            <option value="">-- Select Member --</option>
+            {loadingMembers ? (
+              <option disabled>Loading...</option>
+            ) : (
+              memberNames.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))
+            )}
           </select>
         </div>
 
@@ -197,7 +215,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
         </div> */}
 
         {/* Currency & Status */}
-         <div className="flex flex-col">
+        <div className="flex flex-col">
           <label className={labelBase}>Session ID</label>
           <input
             type="number"
@@ -220,7 +238,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
             <option value="PENDING">PENDING</option>
             <option value="FAILED">FAILED</option>
             <option value="SUCCESS">REVERSED</option>
-             <option value="SUCCESS">TIME OUT</option>
+            <option value="SUCCESS">TIME OUT</option>
           </select>
         </div>
 
@@ -252,7 +270,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
             className={inputBase}
           />
         </div>
-         <div className="flex flex-col">
+        <div className="flex flex-col">
           <label className={labelBase}>Debtor Account Name</label>
           <input
             type="text"
@@ -276,7 +294,7 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
             className={inputBase}
           />
         </div>
-         <div className="flex flex-col">
+        <div className="flex flex-col">
           <label className={labelBase}>Creditor Account Name</label>
           <input
             type="text"
