@@ -1,17 +1,17 @@
 import { useForm } from "react-hook-form";
-import type { Member } from "../types/member";
+import type { MemberFilterValues } from "../types/member";
 import Button from "./Button";
 
 type Props = {
-  onApply: (filters: Partial<Member>) => void;
+  onApply: (filters: MemberFilterValues) => void;
   onClear?: () => void;
   onClose?: () => void;
-  defaultValues?: Partial<Member>;
+  defaultValues?: Partial<MemberFilterValues>;
 };
 
 export default function MemberFilter({ onApply, onClear, onClose, defaultValues }: Props) {
-   const { register, handleSubmit, reset } = useForm<Partial<Member>>({
-    defaultValues: defaultValues || {} // Use default values from parent
+   const { register, handleSubmit, reset } = useForm<Partial<MemberFilterValues>>({
+    defaultValues: defaultValues || {},
   });
 
   const inputBase =
@@ -22,10 +22,10 @@ export default function MemberFilter({ onApply, onClear, onClose, defaultValues 
   //   onApply(data);
   //   if (onClose) onClose();
   // };
-   const submit = (data: Partial<Member>) => {
+   const submit = (data: MemberFilterValues) => {
     const cleaned = Object.fromEntries(
       Object.entries(data).filter(([_, v]) => v !== "" && v !== undefined)
-    ) as Partial<Member>;
+    ) as MemberFilterValues;
 
     onApply(cleaned);
     onClose?.();

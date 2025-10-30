@@ -28,13 +28,21 @@ export interface ApiEnvelope<T> {
 export type MemberResponse = ApiEnvelope<Member[]>;
 
 //Filter Member
-export type MemberFilterValues = Partial<{
-  memberName: string;
-  memberCode: string;
-  status: "ACTIVE" | "INACTIVE" | "";
-  accountPaymentEnabled: boolean | "";
-  mobilePaymentEnabled: boolean | "";
-}>;
+// export type MemberFilterValues = Partial<{
+//   memberName: string;
+//   memberCode: string;
+//   status: "ACTIVE" | "INACTIVE" | "";
+//   accountPaymentEnabled: boolean | "";
+//   mobilePaymentEnabled: boolean | "";
+// }>;
+export type MemberFilterValues = {
+  memberName?: string;
+  memberCode?: string;
+  status?: "" | "ACTIVE" | "INACTIVE";
+  chargeCategory?: string;
+  allowedPaymentTypes?: string;
+};
+
 
 //Member View Transaction
 export interface MemberTransaction {
