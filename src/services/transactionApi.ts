@@ -103,7 +103,7 @@ export async function getJournals(
   return cleanedData;
 }
 
-// Check transaction status and update backend
+// Check transaction status
 export async function checkTransactionStatus(
   transactionId: number
 ): Promise<Transaction> {

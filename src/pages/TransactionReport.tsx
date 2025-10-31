@@ -1,19 +1,21 @@
+import { RefreshCw } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
 import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import TransactionFilter from "../components/TransactionFilter";
-import { getTransactionById, getTransactionsFilter } from "../services/transactionApi";
+import { checkTransactionStatus, getTransactionById, getTransactionsFilter } from "../services/transactionApi";
 import type { FilterTransaction } from "../types/FilterTransaction";
 import type { Transaction } from "../types/transaction";
 import TransactionViewDetail from "./TransactionViewDetail";
 
-const formatNPR = (n: number) =>
+const formatNPR = (n?: number) =>
   new Intl.NumberFormat("en-IN", {
+    style: "decimal",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(n);
+  }).format(n??0);
 
 const statusClasses: Record<string, string> = {
   SUCCESS: "bg-green-100 text-green-700",
@@ -65,12 +67,12 @@ export default function TransactionReport({
   // Initial load and when filters change
   useEffect(() => {
     const initialFilters: Partial<FilterTransaction> = {};
-    
+
     if (selectedSessionId) {
       initialFilters.sessionId = Number(selectedSessionId);
       setActive(true);
     }
-    
+
     setCurrentFilters(initialFilters);
     setCurrentPage(1); // Reset to page 1
     fetchTransactions(1, currentPageSize);
@@ -95,7 +97,7 @@ export default function TransactionReport({
   };
 
   const handlePageChange = async (page?: number, pageSize?: number) => {
-  await fetchTransactions(page ?? currentPage, pageSize ?? currentPageSize);
+    await fetchTransactions(page ?? currentPage, pageSize ?? currentPageSize);
   };
 
 
@@ -121,16 +123,36 @@ export default function TransactionReport({
   if (loading && transactions.length === 0) return <Loader />;
 
   if (error) {
-  return (
-    <div className="p-6">
-      <EmptyState
-        type="error"
-        context="transactions"
-        onAction={() => fetchTransactions()}
-      />
-    </div>
-  );
-}
+    return (
+      <div className="p-6">
+        <EmptyState
+          type="error"
+          context="transactions"
+          onAction={() => fetchTransactions()}
+        />
+      </div>
+    );
+  }
+
+  const handleStatusCheck = async (transaction: Transaction, statusType: "debit" | "credit") => {
+    try {
+      console.log(`Checking ${statusType} status for transaction ID:`, transaction.transactionId);
+      const updatedTransaction = await checkTransactionStatus(transaction.transactionId);
+
+      setTransactions((prev) =>
+        prev.map((t) =>
+          t.transactionId === transaction.transactionId ? { ...t, ...updatedTransaction } : t
+        )
+      );
+
+      // If the selected transaction detail is open, also update that
+      if (selectedTransactionId === transaction.transactionId) {
+        setSelectedTransactionDetail((prev) => (prev ? { ...prev, ...updatedTransaction } : prev));
+      }
+    } catch (err) {
+      console.error(`Failed to check ${statusType} status:`, err);
+    }
+  };
 
   return (
     <div className="py-4 px-2 space-y-6">
@@ -202,15 +224,14 @@ export default function TransactionReport({
                     <Fragment key={transaction.transactionId}>
                       <tr
                         onClick={() => handleRowClick(transaction.transactionId)}
-                        className={`hover:bg-gray-50 cursor-pointer ${
-                          selectedTransactionId === transaction.transactionId ? "bg-blue-50 border-l-4 border-blue-500" : ""
-                        }`}
+                        className={`hover:bg-gray-50 cursor-pointer ${selectedTransactionId === transaction.transactionId ? "bg-blue-50 border-l-4 border-blue-500" : ""
+                          }`}
                       >
                         <td className="px-3 py-2 border-b border-gray-200 text-center">{startIdx + i + 1}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{new Date(transaction.transactionDate).toLocaleString()}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.memberName}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.memberTransactionId}</td>
-                        <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.amount}</td>
+                        <td className="px-3 py-2 border-b border-gray-200 text-left">NPR {formatNPR(transaction.amount)}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-right">
                           <span>{transaction.currency}</span>
                           <span className="p-1.5">{formatNPR(transaction.chargeAmount)}</span>
@@ -218,14 +239,42 @@ export default function TransactionReport({
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.debtorBankName}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">{transaction.creditorBankName}</td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">
-                          <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.debitStatus] || "bg-gray-100 text-gray-700"}`}>
-                            {transaction.debitStatus}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.debitStatus] || "bg-gray-100 text-gray-700"}`}>
+                              {transaction.debitStatus || "Pending"}
+                            </span>
+                            {transaction.debitStatus === "PENDING" && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleStatusCheck(transaction, "debit");
+                                }}
+                                className="p-1 h-6 w-6 rounded hover:bg-gray-100 flex items-center justify-center"
+                                title="Check Debit Status"
+                              >
+                                <RefreshCw className="w-3 h-3 text-gray-600" />
+                              </button>
+                            )}
+                          </div>
                         </td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">
-                          <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.creditStatus] || "bg-gray-100 text-gray-700"}`}>
-                            {transaction.creditStatus}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.creditStatus] || "bg-gray-100 text-gray-700"}`}>
+                              {transaction.creditStatus || "Pending"}
+                            </span>
+                            {transaction.creditStatus === "PENDING" && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleStatusCheck(transaction, "credit");
+                                }}
+                                className="p-1 h-6 w-6 rounded hover:bg-gray-100 flex items-center justify-center"
+                                title="Check Credit Status"
+                              >
+                                <RefreshCw className="w-3 h-3 text-gray-600" />
+                              </button>
+                            )}
+                          </div>
                         </td>
                         <td className="px-3 py-2 border-b border-gray-200 text-left">
                           <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusClasses[transaction.overallStatus] || "bg-gray-100 text-gray-700"}`}>
