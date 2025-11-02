@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import {
+  Outlet,
+  Route,
   BrowserRouter as Router,
   Routes,
-  Route,
-  Outlet,
 } from "react-router-dom";
 import Loader from "./components/Loader";
 import LayoutWrapper from "./layout/LayoutWrapper";
@@ -21,6 +21,7 @@ const ChargeProfile = lazy(() => import("./pages/ChargeProfile"));
 const ChargeViewDetail = lazy(() => import("./pages/ChargeViewDetail"));
 const MemberList = lazy(() => import("./pages/MemberList"));
 const Session = lazy(() => import("./pages/Session"));
+const BankStatement = lazy(() => import("./pages/bankStatement/BankStatement"));
 
 // existing public pages
 // const LoginPage = lazy(() => import("./pages/loginPage/LoginPage2"));
@@ -68,6 +69,7 @@ export default function App() {
             <Route path="/charge/:chargeCode" element={<ChargeViewDetail />} />
             <Route path="/members/member-list" element={<MemberList />} />
             <Route path="/settlement/session" element={<Session />} />
+            <Route path="/bank-statement" element={<BankStatement />} />
           </Route>
           {/* </Route> */}
         </Routes>

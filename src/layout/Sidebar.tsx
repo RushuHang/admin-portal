@@ -11,6 +11,7 @@ type SubMenuItem = {
 type MenuItem = {
   label: string;
   icon?: string;
+  url?: string;
   children?: SubMenuItem[];
 };
 
@@ -19,13 +20,7 @@ const menuItems: MenuItem[] = [
     label: "Reports",
     icon: "pi pi-file",
     children: [
-      {
-        label: "Transaction Report",
-        url: "/reports/transaction",
-        // children: [
-        //   { label: "Transaction Detail", url: "/reports/transaction/details" },
-        // ],
-      },
+      { label: "Transaction Report", url: "/reports/transaction" },
       { label: "NRB Report", url: "/reports/nrb" },
       { label: "Account Validation", url: "/reports/validation" },
     ],
@@ -52,6 +47,11 @@ const menuItems: MenuItem[] = [
       { label: "NRB Settlement", url: "/settlement/nrb" },
     ],
   },
+  {
+    label: "Bank Statement",
+    url: "/bank-statement",
+    icon: "pi pi-building-columns",
+  },
 ];
 
 /* Collapsible container with smooth auto height */
@@ -69,8 +69,7 @@ function Collapsible({
     if (isOpen) {
       const scrollHeight = ref.current?.scrollHeight || 0;
       setHeight(scrollHeight + "px");
-      // after transition ends → let it be auto
-      const timeout = setTimeout(() => setHeight("auto"), 500);
+      const timeout = setTimeout(() => setHeight("auto"), 300);
       return () => clearTimeout(timeout);
     } else {
       const scrollHeight = ref.current?.scrollHeight || 0;
@@ -92,8 +91,8 @@ function Collapsible({
 
 export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
-  const [openParent, setOpenParent] = useState<string | null>(null); // only one parent open
-  const [openMenus, setOpenMenus] = useState<string[]>([]); // nested children
+  const [openParent, setOpenParent] = useState<string | null>(null);
+  const [openMenus, setOpenMenus] = useState<string[]>([]);
   const location = useLocation();
 
   const toggleParent = (label: string) => {
@@ -115,83 +114,72 @@ export default function Sidebar() {
     );
   };
 
-  const renderSubMenu = (items: SubMenuItem[], level = 1) => {
-    return (
-      <div
-        className={`ml-${
-          level * 3
-        } mt-1 space-y-1 border-l pl-3 border-primary-blue`}
-      >
-        {items.map((child) => {
-          const isOpen = openMenus.includes(child.label);
-          const isActive =
-            (child.url && location.pathname.startsWith(child.url)) ||
-            isSubMenuActive(child.children);
+  const renderSubMenu = (items: SubMenuItem[], level = 1) => (
+    <div
+      className={`ml-${level * 3} mt-1 space-y-1 border-l pl-3 border-primary-blue`}
+    >
+      {items.map((child) => {
+        const isOpen = openMenus.includes(child.label);
+        const isActive =
+          (child.url && location.pathname.startsWith(child.url)) ||
+          isSubMenuActive(child.children);
+        const hasChildren = !!child.children?.length;
 
-          const hasChildren = !!child.children && child.children.length > 0;
+        return (
+          <div key={child.label}>
+            <div className="flex items-center justify-between">
+              {child.url ? (
+                <NavLink
+                  to={child.url}
+                  className={({ isActive: navActive }) =>
+                    `flex-1 block py-1.5 px-2 text-sm rounded-md ${
+                      navActive || isActive
+                        ? "text-primary-blue font-semibold"
+                        : "text-gray-700 hover:bg-gray-200 transition"
+                    }`
+                  }
+                >
+                  {child.label}
+                </NavLink>
+              ) : (
+                <span
+                  className={`flex-1 block py-1.5 px-2 text-sm rounded-md ${
+                    isActive
+                      ? "text-primary-blue font-semibold"
+                      : "text-gray-700 hover:bg-gray-200 transition"
+                  }`}
+                >
+                  {child.label}
+                </span>
+              )}
 
-          return (
-            <div key={child.label}>
-              <div className="flex items-center justify-between">
-                {/* If url → clickable link */}
-                {child.url ? (
-                  <NavLink
-                    to={child.url}
-                    className={({ isActive: navActive }) =>
-                      `flex-1 block py-1.5 px-2 text-sm rounded-md ${
-                        navActive || isActive
-                          ? "text-primary-blue font-semibold"
-                          : "text-gray-700 hover:bg-gray-200 transition"
-                      }`
-                    }
-                  >
-                    {child.label}
-                  </NavLink>
-                ) : (
-                  <span
-                    className={`flex-1 block py-1.5 px-2 text-sm rounded-md ${
-                      isActive
-                        ? "text-primary-blue font-semibold bg-blue border-2 border-blue-200"
-                        : "text-gray-700 hover:bg-blue transition"
-                    }`}
-                  >
-                    {child.label}
-                  </span>
-                )}
-
-                {/* Chevron if it has children */}
-                {hasChildren && (
-                  <button
-                    onClick={() => toggleMenu(child.label)}
-                    className="px-2"
-                  >
-                    <i
-                      className={`pi pi-chevron-${
-                        isOpen ? "down" : "right"
-                      } text-gray-500 text-xs`}
-                    />
-                  </button>
-                )}
-              </div>
-
-              {/* Nested collapsible */}
-              <Collapsible isOpen={isOpen && hasChildren}>
-                {hasChildren && renderSubMenu(child.children!, level + 1)}
-              </Collapsible>
+              {hasChildren && (
+                <button onClick={() => toggleMenu(child.label)} className="px-2">
+                  <i
+                    className={`pi pi-chevron-${
+                      isOpen ? "down" : "right"
+                    } text-gray-500 text-xs`}
+                  />
+                </button>
+              )}
             </div>
-          );
-        })}
-      </div>
-    );
-  };
+
+            <Collapsible isOpen={isOpen && hasChildren}>
+              {hasChildren && renderSubMenu(child.children!, level + 1)}
+            </Collapsible>
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <aside
       className={`${
         collapsed ? "w-16" : "w-64"
-      }  p-3 select-none flex flex-col transition-all duration-300`}
+      } p-3 select-none flex flex-col transition-all duration-300`}
     >
-      {/* Header with collapse button */}
+      {/* Header */}
       <div
         className={`flex ${
           collapsed
@@ -215,51 +203,74 @@ export default function Sidebar() {
       <nav className="flex-1 overflow-y-auto custom-scrollbar">
         {menuItems.map((item) => {
           const isOpen = openParent === item.label;
-          const isActive = isSubMenuActive(item.children);
+          const isActive =
+            (item.url && location.pathname.startsWith(item.url)) ||
+            isSubMenuActive(item.children);
+          const hasChildren = !!item.children?.length;
 
           return (
             <div key={item.label}>
-              <button
-                onClick={() => toggleParent(item.label)}
-                className={`flex items-center justify-between mt-1 w-full py-1 px-2 rounded-md transition ${
-                  collapsed ? "justify-center" : ""
-                } ${
-                  isActive
-                    ? "bg-blue text-primary-blue-100 font-semibold border-2 border-blue-200"
-                    : "hover:bg-gray-200 text-gray-700"
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  {item.icon && (
+              {item.url ? (
+                <NavLink
+                  to={item.url}
+                  className={({ isActive: navActive }) =>
+                    `flex items-center mt-1 w-full py-1 px-2 rounded-md transition ${
+                      collapsed ? "justify-center" : "justify-between"
+                    } ${
+                      navActive || isActive
+                        ? "bg-blue text-primary-blue font-semibold border-2 border-blue-200"
+                        : "hover:bg-gray-200 text-gray-700"
+                    }`
+                  }
+                >
+                  <div className="flex items-center gap-2">
+                    {item.icon && (
+                      <i
+                        className={`${item.icon} ${
+                          isActive ? "text-primary-blue" : "text-gray-600"
+                        }`}
+                      />
+                    )}
+                    {!collapsed && <span>{item.label}</span>}
+                  </div>
+                </NavLink>
+              ) : (
+                //  Collapsible menu (has children)
+                <button
+                  onClick={() => toggleParent(item.label)}
+                  className={`flex items-center justify-between mt-1 w-full py-1 px-2 rounded-md transition ${
+                    collapsed ? "justify-center" : ""
+                  } ${
+                    isActive
+                      ? "bg-blue text-primary-blue font-semibold border-2 border-blue-200"
+                      : "hover:bg-gray-200 text-gray-700"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {item.icon && (
+                      <i
+                        className={`${item.icon} ${
+                          isActive ? "text-primary-blue" : "text-gray-600"
+                        }`}
+                      />
+                    )}
+                    {!collapsed && <span>{item.label}</span>}
+                  </div>
+
+                  {!collapsed && hasChildren && (
                     <i
-                      className={`${item.icon} ${
-                        isActive ? "text-primary-blue" : "text-gray-600"
-                      }`}
+                      className={`pi pi-chevron-${
+                        isOpen ? "down" : "right"
+                      } text-gray-500 text-xs`}
                     />
                   )}
-                  {!collapsed && (
-                    <span
-                      className={`font-medium ${
-                        isActive ? "text-primary-blue" : "text-gray-700"
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-                  )}
-                </div>
+                </button>
+              )}
 
-                {!collapsed && item.children && item.children.length > 0 && (
-                  <i
-                    className={`pi pi-chevron-${
-                      isOpen ? "down" : "right"
-                    } text-gray-500 text-xs`}
-                  />
-                )}
-              </button>
-
-              {!collapsed && (
-                <Collapsible isOpen={isOpen && !!item.children}>
-                  {item.children && renderSubMenu(item.children, 1)}
+              {/* Nested children */}
+              {!collapsed && hasChildren && (
+                <Collapsible isOpen={isOpen}>
+                  {renderSubMenu(item.children!, 1)}
                 </Collapsible>
               )}
             </div>
