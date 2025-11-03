@@ -55,10 +55,10 @@ export default function BankStatementPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="py-4 px-2 space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-gray-800">Bank Statement View</h1>
+        <h1 className="text-2xl font-semibold text-gray-800">Bank Statement</h1>
       </div>
 
       {/* Filter Form */}
@@ -73,7 +73,7 @@ export default function BankStatementPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {/* From Date */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">From Date</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">From Date *</label>
             <input
               type="date"
               {...register("fromDate")}
@@ -84,7 +84,7 @@ export default function BankStatementPage() {
 
           {/* To Date */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">To Date</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">To Date *</label>
             <input
               type="date"
               {...register("toDate")}
@@ -95,22 +95,23 @@ export default function BankStatementPage() {
 
           {/* Bank */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Bank</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Bank *</label>
             <select
               {...register("bank")}
               className="w-full h-10 px-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
               required
             >
               <option value="">Select a bank</option>
-              <option value="12075000">NMB Bank Ltd.</option>
-              <option value="14075000">Global IME Bank Ltd.</option>
-              <option value="17075000">NIC Asia Bank Ltd.</option>
+              <option value="13059000">ICFC Finance Limited</option>
+              <option value="12099000">Green Development Bank Limited</option>
+              <option value="11019000">Global IME Bank Limited</option>
+              <option value="11026000">Prabhu Bank Limited</option>
             </select>
           </div>
 
           {/* Account Number */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Account Number</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Account Number *</label>
             <input
               type="text"
               {...register("accountNumber")}
@@ -128,7 +129,7 @@ export default function BankStatementPage() {
             Clear
           </Button>
           <Button type="submit" variant="primary" size="md">
-            Search
+            Get Statement
           </Button>
         </div>
       </form>

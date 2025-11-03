@@ -6,7 +6,6 @@ export interface FilterBankStatement{
 }
 
 export interface BankStatement{
-    serialNumber: string;
     id: number;
     date:string;
     desc1: string;
