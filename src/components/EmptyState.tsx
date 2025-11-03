@@ -1,6 +1,6 @@
 interface EmptyStateProps {
   type?: "no-data" | "error";
-  context?: "transactions" | "banks" | "charge-profile" | "member-list";
+  context?: "transactions" | "banks" | "charge-profile" | "member-list" | "bank-statement";
   onAction?: () => void;
 }
 
@@ -32,7 +32,7 @@ const emptyStateConfig = {
     },
     error: {
       title: "Unable to Load Charge Profiles",
-      message: "We're having trouble loading charge profiles. Please refresh try again.",
+      message: "We're having trouble loading charge profiles. Please refresh and try again.",
     },
   },
   "member-list": {
@@ -43,6 +43,16 @@ const emptyStateConfig = {
     error: {
       title: "Unable to Load Members",
       message: "We're having trouble connecting to the member list. Please refresh and try again.",
+    },
+  },
+  "bank-statement": {
+    noData: {
+      title: "No Statements Found",
+      message: "No satements available at the moment. Try changing your search or filters.",
+    },
+    error: {
+      title: "Unable to Load Bank Statement",
+      message: "We're having trouble connecting to the bank statement list. Please refresh and try again.",
     },
   },
 };

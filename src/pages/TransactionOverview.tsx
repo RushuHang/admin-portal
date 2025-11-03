@@ -82,7 +82,7 @@ const TransactionOverview: React.FC<TransactionOverviewProps> = ({ transaction, 
               </div>
               <div>
                 <label className="text-sm font-medium text-slate-600">Client Name</label>
-                <p className="font-semibold text-slate-900">{transaction.clientName || '-'}</p>
+                <p className="font-semibold text-slate-900">{transaction.memberName || '-'}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-slate-600">Transaction Date</label>

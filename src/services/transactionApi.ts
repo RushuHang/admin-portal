@@ -93,7 +93,6 @@ export async function getJournals(
 ): Promise<Array<Omit<Journal, "id" | "transactionEntryId">>> {
   const res = await api.get<ApiEnvelope<Journal[]>>(`/transaction/${transactionId}/journals`);
 
-  // Ensure we always have an array
   const journals = res.data.data ?? [];
 
   // Remove 'id' and 'transactionEntryId'
@@ -102,4 +101,15 @@ export async function getJournals(
   );
 
   return cleanedData;
+}
+
+// Check transaction status
+export async function checkTransactionStatus(
+  transactionId: number
+): Promise<Transaction> {
+  const res = await api.post<ApiEnvelope<Transaction>>(
+    `/transaction/check-status`,
+    { transactionId }
+  );
+  return res.data.data;
 }

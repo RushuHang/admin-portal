@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import {
+  Outlet,
+  Route,
   BrowserRouter as Router,
   Routes,
-  Route,
-  Outlet,
 } from "react-router-dom";
 import Loader from "./components/Loader";
 import LayoutWrapper from "./layout/LayoutWrapper";

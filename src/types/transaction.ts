@@ -21,7 +21,7 @@ export interface Transaction {
   chargeAmount: number;
   debitStatus:PaymentStatus;
   creditStatus:PaymentStatus;
-  clientName: string | null;
+  memberName: string | null;
   memberCode: string | null;
   overallStatus: PaymentStatus;
   sourceMessage?: string | null;

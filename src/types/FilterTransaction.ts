@@ -22,7 +22,7 @@ export type FilterTransaction = {
   status?: string;
   debitStatus?:string | number;
   creditStatus?:string | number;
-  clientName?: string;
+  memberName?: string;
   overallStatus?:"ALL" | "PENDING" | "SUCCESS" | "FAILED" | "REVERSED";
   amount?:number;
   // transactionStatus?: string;
