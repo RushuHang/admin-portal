@@ -14,10 +14,19 @@ type Props = {
   defaultValues?: Partial<FilterTransaction>;
 };
 
-export default function TransactionFilter({ onApply, onClear, onClose, selectedSessionId, selectedFromDate, selectedToDate, defaultValues, }: Props) {
-  const { register, handleSubmit, reset, setValue, watch } = useForm<FilterTransaction>({
-    defaultValues: defaultValues || {},
-  });
+export default function TransactionFilter({
+  onApply,
+  onClear,
+  onClose,
+  selectedSessionId,
+  selectedFromDate,
+  selectedToDate,
+  defaultValues,
+}: Props) {
+  const { register, handleSubmit, reset, setValue, watch } =
+    useForm<FilterTransaction>({
+      defaultValues: defaultValues || {},
+    });
 
   const [memberNames, setMemberNames] = useState<string[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(false);
@@ -64,14 +73,22 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
 
   const submit = (data: FilterTransaction) => {
     const cleaned = Object.fromEntries(
-      Object.entries(data).filter(([_, v]) => v !== "" && v !== undefined && v !== null)
+      Object.entries(data).filter(
+        ([_, v]) => v !== "" && v !== undefined && v !== null
+      )
     ) as FilterTransaction;
     // Parse numeric fields and clean up the data similar to bank filters
     const parsed: FilterTransaction = {
       ...cleaned,
-      transactionId: data.transactionId ? Number(data.transactionId) : undefined,
-      debtorBankCode: data.debtorBankCode ? Number(data.debtorBankCode) : undefined,
-      creditorBankCode: data.creditorBankCode ? Number(data.creditorBankCode) : undefined,
+      transactionId: data.transactionId
+        ? Number(data.transactionId)
+        : undefined,
+      debtorBankCode: data.debtorBankCode
+        ? Number(data.debtorBankCode)
+        : undefined,
+      creditorBankCode: data.creditorBankCode
+        ? Number(data.creditorBankCode)
+        : undefined,
       sessionId: data.sessionId ? Number(data.sessionId) : undefined,
     };
     onApply(parsed);
@@ -108,7 +125,9 @@ export default function TransactionFilter({ onApply, onClear, onClose, selectedS
     >
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-gray-900">Transaction Filters</h2>
+        <h2 className="text-xl font-semibold text-gray-900">
+          Transaction Filters
+        </h2>
       </div>
 
       <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">

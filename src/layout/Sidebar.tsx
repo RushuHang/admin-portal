@@ -50,6 +50,7 @@ const menuItems: MenuItem[] = [
     children: [
       { label: "Session", url: "/settlement/session" },
       { label: "NRB Settlement", url: "/settlement/nrb" },
+      { label: "Settlement Details", url: "/settlement/settlementdetails" },
     ],
   },
 ];

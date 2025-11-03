@@ -5,7 +5,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { login } from "../../services/loginApi";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+// import { useState } from "react";
 import "primeicons/primeicons.css";
 
 export default function LoginPage() {
@@ -36,7 +36,7 @@ export default function LoginPage() {
   });
 
   const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
+  // const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -135,7 +135,7 @@ export default function LoginPage() {
 
               <input
                 id="password"
-                type={showPassword ? "text" : "password"}
+                // type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 {...register("password")}
                 className={`mt-1 w-full rounded-md border bg-white px-3 py-2 text-slate-800 placeholder-slate-400 shadow-sm outline-none transition
@@ -147,7 +147,7 @@ export default function LoginPage() {
                 placeholder="Enter your password"
               />
 
-              <button
+              {/* <button
                 aria-label="eye"
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
@@ -158,7 +158,7 @@ export default function LoginPage() {
                     showPassword ? "pi-eye-slash" : "pi-eye"
                   } text-xl`}
                 />
-              </button>
+              </button> */}
 
               {errors.password && (
                 <p className="mt-1 text-sm text-rose-600">

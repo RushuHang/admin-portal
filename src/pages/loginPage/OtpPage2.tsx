@@ -176,7 +176,7 @@ export default function OtpPage2() {
         false) as boolean;
 
       if (res?.success && token) {
-        // ✅ Slice expects { token, remember? }
+        //  Slice expects { token, remember? }
         dispatch(loginSuccess({ token, remember }));
         navigate(backTo, { replace: true });
       } else {
