@@ -1,5 +1,11 @@
 import {createApi, fetchBaseQuery} from "@reduxjs/toolkit/query/react";
 
+type ListArgs = {
+  page:number,
+  size:number,
+  filters?: Record<string,unknown>;
+}
+
 export const sessionApi = createApi({
   reducerPath: "sessionApi",
   baseQuery: fetchBaseQuery({
@@ -11,11 +17,12 @@ export const sessionApi = createApi({
   }
   }),
   endpoints:(builder)=>({
-    listSessions: builder.mutation({
-      query:(body)=>({
-        url: "/sessions/list",
-        method: "POST",
-        body,
+    listSessions:builder.mutation<any,ListArgs>({
+      query:({page,size,filters})=>({
+        url:"/sessions/list",
+        method:"POST",
+        params:{page,size},
+        body: filters??{}
       })
     })
   })
