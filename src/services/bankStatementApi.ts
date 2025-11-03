@@ -1,5 +1,5 @@
 import api from "../lib/api";
-import type { BankStatement, FilterBankStatement } from "../types/BankStatement";
+import type { BankStatement, FilterBankStatement } from "../types/bankStatement";
 
 export async function getBankStatements(filters: FilterBankStatement): Promise<BankStatement[]> {
   const payload = {
