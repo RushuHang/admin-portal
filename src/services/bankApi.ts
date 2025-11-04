@@ -15,12 +15,12 @@ function removeFields<T, K extends keyof T>(obj: T, fields: K[]): Omit<T, K> {
 }
 
 export async function getBanks(): Promise<BankResponse> {
-  const res = await api.get<BankResponse>("/bank");
+  const res = await api.get<BankResponse>("/smartpay/bank");
   return res.data;
 }
 
 export async function filterBanks(filters: FilterBank): Promise<BankResponse> {
-  const res = await api.post<BankResponse>("/bank/filter", filters);
+  const res = await api.post<BankResponse>("/smartpay/bank/filter", filters);
   return res.data;
 }
 
@@ -30,7 +30,7 @@ export async function getBankByCode(
   try {
     // const res = await getBanks();
     // const bank = res.data.find((b) => b.bankCode === bankCode);
-    const res = await api.get<ApiEnvelope<Bank>>(`/bank/${bankCode}`);
+    const res = await api.get<ApiEnvelope<Bank>>(`/smartpay/bank/${bankCode}`);
     const bank = res.data.data;
 
     if (!bank) {
@@ -39,14 +39,14 @@ export async function getBankByCode(
 
     // 🔹 remove bankId from accounts
     const accountsRes = await api.get<ApiEnvelope<BankAccount[]>>(
-      `/bank/${bankCode}/accounts`
+      `/smartpay/bank/${bankCode}/accounts`
     );
     bank.accounts = (accountsRes.data.data ?? []).map((item) =>
       removeFields(item, ["bankId"])
     );
 
     const narrationsRes = await api.get<ApiEnvelope<BankNarration[]>>(
-      `/bank/${bankCode}/narrations`
+      `/smartpay/bank/${bankCode}/narrations`
     );
     // bank.narrations = narrationsRes.data.data;
     bank.narrations = (narrationsRes.data.data ?? []).map((item) =>

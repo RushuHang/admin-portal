@@ -2,12 +2,12 @@ import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import axios, { AxiosError } from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "http://10.0.22.5:9091/api/v1/smartpay",
+  baseURL: import.meta.env.VITE_API_URL ?? "http://10.0.22.5:8080/api/v1",
   headers: { "Content-Type": "application/json" },
-  auth: {
-    username: import.meta.env.VITE_API_USER ?? "user",
-    password: import.meta.env.VITE_API_PASS ?? "test",
-  },
+  // auth: {
+  //   username: import.meta.env.VITE_API_USER ?? "user",
+  //   password: import.meta.env.VITE_API_PASS ?? "test",
+  // },
 });
 
 // Request interceptor

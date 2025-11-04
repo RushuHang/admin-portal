@@ -12,6 +12,6 @@ export async function getBankStatements(filters: FilterBankStatement): Promise<B
     currency: "NPR",
   };
 
-  const res = await api.post("/statements/recon", payload);
+  const res = await api.post("/smartpay/statements/recon", payload);
   return res.data?.data ?? [];
 }

@@ -1,5 +1,6 @@
 import { OverlayPanel } from "primereact/overlaypanel";
 import { useEffect, useRef, useState } from "react";
+import { NavLink } from "react-router-dom";
 import Button from "../components/Button";
 import ChargeFilter from "../components/ChargeFilter";
 import EmptyState from "../components/EmptyState";
@@ -110,9 +111,9 @@ export default function ChargeProfileList() {
       </div>
 
       {/* Filter Form */}
-        {active && (
-        <ChargeFilter 
-          onApply={handleApplyFilters} 
+      {active && (
+        <ChargeFilter
+          onApply={handleApplyFilters}
           onClear={handleClearFilters}
           onClose={() => setActive(false)}
           defaultValues={currentFilters}
@@ -199,12 +200,20 @@ export default function ChargeProfileList() {
                           className="p-0"
                         >
                           {selectedChargeCode && (
-                            <button
+                            // <button
+                            //   onClick={() => op.current?.hide()}
+                            //   className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            // >
+                            //   View Detail
+                            // </button>
+                            <NavLink
+                              to={`/charge/${selectedChargeCode}`}
                               onClick={() => op.current?.hide()}
                               className="block w-28 text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
                             >
                               View Detail
-                            </button>
+                            </NavLink>
+
                           )}
                         </OverlayPanel>
                       </td>

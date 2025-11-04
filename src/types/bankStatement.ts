@@ -6,6 +6,7 @@ export interface FilterBankStatement{
 }
 
 export interface BankStatement{
+    id:string;
     transactionId: number;
     date:string;
     desc1: string;
