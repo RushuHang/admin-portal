@@ -13,6 +13,7 @@ interface DataTableProps<T> {
   startIndex?: number;
   emptyMessage?: string;
   maxHeight?: string;
+  hideHeader?: boolean; // ✅ added prop
 }
 
 export default function DataTable<T>({
@@ -21,23 +22,31 @@ export default function DataTable<T>({
   startIndex = 0,
   emptyMessage = "No records found.",
   maxHeight = "400px",
+  hideHeader = false, // ✅ added default
 }: DataTableProps<T>) {
   return (
     <div className={`relative mt-5 max-h-[${maxHeight}] overflow-y-auto`}>
       <table className="min-w-full border bg-white border-gray-200 shadow-sm rounded-lg border-separate border-spacing-0">
-        <thead className="text-gray-700 uppercase text-sm whitespace-nowrap">
-          <tr>
-            <th className="px-4 py-2 bg-gray-200 sticky top-0 z-10 text-center w-[50px]">S.N.</th>
-            {columns.map((col, idx) => (
-              <th
-                key={idx}
-                className={`px-4 py-2 bg-gray-200 sticky top-0 text-left ${col.className ?? ""}`}
-              >
-                {col.header}
+        {/* ✅ Conditionally render header */}
+        {!hideHeader && (
+          <thead className="text-gray-700 uppercase text-sm whitespace-nowrap">
+            <tr>
+              <th className="px-4 py-2 bg-gray-200 sticky top-0 z-10 text-center w-[50px]">
+                S.N.
               </th>
-            ))}
-          </tr>
-        </thead>
+              {columns.map((col, idx) => (
+                <th
+                  key={idx}
+                  className={`px-4 py-2 bg-gray-200 sticky top-0 text-left ${
+                    col.className ?? ""
+                  }`}
+                >
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        )}
 
         <tbody className="text-gray-600 text-sm">
           {data.length === 0 ? (
@@ -58,7 +67,9 @@ export default function DataTable<T>({
                 {columns.map((col, j) => (
                   <td
                     key={j}
-                    className={`px-4 py-2 border-b border-gray-200 ${col.className ?? "text-left"}`}
+                    className={`px-4 py-2 border-b border-gray-200 ${
+                      col.className ?? "text-left"
+                    }`}
                   >
                     {col.render
                       ? col.render(item, i)

@@ -24,6 +24,9 @@ const Session = lazy(() => import("./pages/Session"));
 const SettlementDetails = lazy(
   () => import("./pages/settlement/SettlementDetails")
 );
+const ViewSettlementDetailById = lazy(
+  () => import("./pages/settlement/ViewSettlementDetailById")
+);
 
 // existing public pages
 const LoginPage = lazy(() => import("./pages/loginPage/LoginPage2"));
@@ -80,6 +83,10 @@ export default function App() {
               <Route
                 path="/settlement/settlementdetails"
                 element={<SettlementDetails />}
+              />
+              <Route
+                path="/settlement/settlementdetails/view/:id"
+                element={<ViewSettlementDetailById />}
               />
             </Route>
           </Route>
