@@ -1,12 +1,12 @@
 import type { AxiosResponse } from "axios";
-import sessionApi from "../lib/SessionApi";
+import api from "../lib/api";
 import type { Session, SessionApiResponse } from "../types/session";
 
 export class SessionService {
   // POST: list specific sessions by IDs
   static async fetchSessionsByIds(ids: string[]): Promise<Session[]> {
     try {
-      const response: AxiosResponse<SessionApiResponse> = await sessionApi.post("/sessions/list", {
+      const response: AxiosResponse<SessionApiResponse> = await api.post("/sessions/list", {
         sessionId: ids,
       });
 
@@ -27,7 +27,7 @@ static async fetchAllSessions(size = 500): Promise<Session[]> {
     let hasMore = true;
 
     while (hasMore) {
-      const response: AxiosResponse<SessionApiResponse> = await sessionApi.get("/sessions", {
+      const response: AxiosResponse<SessionApiResponse> = await api.get("/sessions", {
         params: { page, size },
       });
 

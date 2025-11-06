@@ -50,21 +50,21 @@ export async function getTransactionsFilter(
 
 export async function getMemberNames(): Promise<string[]> {
   const res = await api.get<{ success: boolean; data: string[] }>(
-    "/member/names"
+    "/smartpay/member/names"
   );
   return res.data.data || [];
 }
 
 // Get one transaction by ID
 export async function getTransactionById(id: number): Promise<Transaction> {
-  const res = await api.post<ApiEnvelope<Transaction>>(`/transaction/${id}`);
+  const res = await api.post<ApiEnvelope<Transaction>>(`/smartpay/transaction/${id}`);
   return res.data.data;
 }
 
 // Get all transactions
 export async function getTransactions(page = 1, pageSize = 100): Promise<Transaction[]> {
   const res = await api.post<ApiEnvelope<Transaction[]>>(
-    `/transaction?page=${page}&pageSize=${pageSize}`
+    `/smartpay/transaction?page=${page}&pageSize=${pageSize}`
   );
   return res.data.data;
 }
@@ -78,20 +78,20 @@ function removeFields<T, K extends keyof T>(obj: T, fields: K[]): Omit<T, K> {
 }
 
 export async function getNarrations(transactionId: number) {
-  const res = await api.get<ApiEnvelope<Narration[]>>(`/transaction/${transactionId}/narrations`);
+  const res = await api.get<ApiEnvelope<Narration[]>>(`/smartpay/transaction/${transactionId}/narrations`);
   const narrations = res.data.data ?? [];
   return narrations.map((item) => removeFields(item, ["id", "transactionEntryId"]));
 }
 
 export async function getProperties(transactionId: number) {
-  const res = await api.get<ApiEnvelope<Property[]>>(`/transaction/${transactionId}/properties`);
+  const res = await api.get<ApiEnvelope<Property[]>>(`/smartpay/transaction/${transactionId}/properties`);
   const properties = res.data.data ?? [];
   return properties.map((item) => removeFields(item, ["id", "transactionEntryId"]));
 }
 export async function getJournals(
   transactionId: number
 ): Promise<Array<Omit<Journal, "id" | "transactionEntryId">>> {
-  const res = await api.get<ApiEnvelope<Journal[]>>(`/transaction/${transactionId}/journals`);
+  const res = await api.get<ApiEnvelope<Journal[]>>(`/smartpay/transaction/${transactionId}/journals`);
 
   const journals = res.data.data ?? [];
 
@@ -108,7 +108,7 @@ export async function checkTransactionStatus(
   transactionId: number
 ): Promise<Transaction> {
   const res = await api.post<ApiEnvelope<Transaction>>(
-    `/transaction/check-status`,
+    `/smartpay/transaction/check-status`,
     { transactionId }
   );
   return res.data.data;
