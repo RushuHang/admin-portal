@@ -13,7 +13,7 @@ export async function getTransactionsFilter(
   const payload = toTxnQuery(filters);
   try {
     const res = await api.post<ApiEnvelope<Transaction[]>>(
-      `/transaction?page=${page}&pageSize=${pageSize}`,
+      `/smartpay/transaction?page=${page}&pageSize=${pageSize}`,
       payload
     );
 

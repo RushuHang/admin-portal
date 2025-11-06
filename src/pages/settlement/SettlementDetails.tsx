@@ -3,7 +3,7 @@ import PageHeader from "../../components/PageHeader";
 import SettlementDetailsFilter from "../../components/SettlementDetailsFilter";
 import { useListSessionsMutation } from "../../app/services/sessionApi";
 import DataTable from "../../components/DataTable";
-import Pagination from "../../components/Pagination";
+import ServerPager from "../../components/ServerPager";
 import { formatDate } from "../../Utils/date";
 
 type Session = {
@@ -17,10 +17,9 @@ export default function SettlementDetails() {
   const [active, setActive] = useState(false);
   const [listSessions] = useListSessionsMutation();
 
-  // pagination state (server-side)
+  // server-side paging (no total from backend)
   const [sessions, setSessions] = useState<Session[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(1); // 1-based UI
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,9 +62,9 @@ export default function SettlementDetails() {
       setLoading(true);
       setError(null);
       try {
-        const zeroBased = nextPage - 1; // API is likely 0-based
+        // API is 0-based
         const res = await listSessions({
-          page: zeroBased,
+          page: nextPage - 1,
           size: nextPageSize,
         }).unwrap();
 
@@ -76,26 +75,12 @@ export default function SettlementDetails() {
           (Array.isArray(res?.content) && (res.content as Session[])) ||
           [];
 
-        // Prevent NaN total
-        const asFiniteNumber = (v: unknown) => {
-          const n = Number(v);
-          return Number.isFinite(n) ? n : undefined;
-        };
-
-        const totalCount =
-          asFiniteNumber((res as any)?.total) ??
-          asFiniteNumber((res as any)?.totalRecords) ??
-          asFiniteNumber((res as any)?.page?.totalElements) ??
-          items.length;
-
         setSessions(items);
-        setTotal(totalCount);
         setPage(nextPage);
         setPageSize(nextPageSize);
       } catch (e: any) {
         console.error("Failed to fetch sessions", e);
         setSessions([]);
-        setTotal(0);
         setError(e?.data?.message || "Failed to load sessions");
       } finally {
         setLoading(false);
@@ -104,16 +89,16 @@ export default function SettlementDetails() {
     [listSessions, page, pageSize]
   );
 
-  // initial load
   useEffect(() => {
     fetchSessions(1, pageSize);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅ make this async so Pagination can await it
-  const handlePageChange = async (nextPage?: number, nextPageSize?: number) => {
-    await fetchSessions(nextPage ?? page, nextPageSize ?? pageSize);
+  const handlePagerChange = async (nextPage: number, nextSize: number) => {
+    await fetchSessions(nextPage, nextSize);
   };
+
+  const startIdx = (page - 1) * pageSize;
 
   return (
     <div className="py-4 px-2 space-y-6">
@@ -124,34 +109,36 @@ export default function SettlementDetails() {
       />
       {active && <SettlementDetailsFilter />}
 
-      <Pagination<Session>
-        data={sessions}
-        total={total}
-        initialPageSize={10}
-        pageSizeOptions={[10, 20, 50, 100]}
-        onPageChange={handlePageChange}
-      >
-        {(pagedData, startIdx) => (
-          <div className="relative">
-            {loading && (
-              <div className="absolute inset-0 bg-white/70 grid place-items-center z-10">
-                <span className="text-sm text-gray-600">Loading…</span>
-              </div>
-            )}
-            {error ? (
-              <div className="p-6 text-red-600">{error}</div>
-            ) : (
-              <DataTable<Session>
-                data={pagedData}
-                columns={columns}
-                startIndex={startIdx}
-                emptyMessage="No sessions found."
-                maxHeight="60vh"
-              />
-            )}
+      <div className="relative">
+        {loading && (
+          <div className="absolute inset-0 bg-white/70 grid place-items-center z-10">
+            <span className="text-sm text-gray-600">Loading…</span>
           </div>
         )}
-      </Pagination>
+
+        {error ? (
+          <div className="p-6 text-red-600">{error}</div>
+        ) : (
+          <>
+            <DataTable
+              data={sessions} // current page only
+              columns={columns}
+              startIndex={startIdx}
+              emptyMessage="No sessions found."
+              maxHeight="60vh"
+            />
+
+            <ServerPager
+              page={page}
+              pageSize={pageSize}
+              pageDataLength={sessions.length}
+              startIdx={startIdx}
+              pageSizeOptions={[10, 20, 50, 100]}
+              onChange={handlePagerChange}
+            />
+          </>
+        )}
+      </div>
     </div>
   );
 }

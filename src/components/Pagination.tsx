@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import type { Transaction } from "../types/transaction";
 
 interface PaginationProps<T> {
-  fetchPage?: (page: number, pageSize: number) => Promise<{
+  fetchPage?: (
+    page: number,
+    pageSize: number
+  ) => Promise<{
     items: T[];
     total: number;
     pageSizeOptions?: number[];
@@ -36,7 +39,9 @@ export default function Pagination<T>({
   const [pageSize, setPageSize] = useState(initialPageSize);
   const [total, setTotal] = useState(clientTotal || 0);
   const [pagedData, setPagedData] = useState<T[]>([]);
-  const [pageSizeOptions, setPageSizeOptions] = useState<number[]>(initialOptions || [initialPageSize]);
+  const [pageSizeOptions, setPageSizeOptions] = useState<number[]>(
+    initialOptions || [initialPageSize]
+  );
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const startIdx = total === 0 ? 0 : (page - 1) * pageSize;
@@ -87,17 +92,53 @@ export default function Pagination<T>({
 
       <div className="mt-3 flex items-center justify-end gap-4">
         <span className="text-sm text-gray-600">
-          Showing <b>{startIdx + 1}</b>–<b>{Math.min(startIdx + pagedData.length, total)}</b> of <b>{total}</b>
+          Showing <b>{startIdx + 1}</b>–
+          <b>{Math.min(startIdx + pagedData.length, total)}</b> of{" "}
+          <b>{total}</b>
         </span>
-        <button className="px-3 border rounded disabled:opacity-40" onClick={() => handlePageChange(1)} disabled={page === 1}>«</button>
-        <button className="px-3 border rounded disabled:opacity-40" onClick={() => handlePageChange(page - 1)} disabled={page === 1}>‹</button>
-        <span className="px-2 text-sm">Page {page} / {totalPages}</span>
-        <button className="px-3 border rounded disabled:opacity-40" onClick={() => handlePageChange(page + 1)} disabled={page === totalPages}>›</button>
-        <button className="px-3 border rounded disabled:opacity-40" onClick={() => handlePageChange(totalPages)} disabled={page === totalPages}>»</button>
+        <button
+          className="px-3 border rounded disabled:opacity-40"
+          onClick={() => handlePageChange(1)}
+          disabled={page === 1}
+        >
+          «
+        </button>
+        <button
+          className="px-3 border rounded disabled:opacity-40"
+          onClick={() => handlePageChange(page - 1)}
+          disabled={page === 1}
+        >
+          ‹
+        </button>
+        <span className="px-2 text-sm">
+          Page {page} / {totalPages}
+        </span>
+        <button
+          className="px-3 border rounded disabled:opacity-40"
+          onClick={() => handlePageChange(page + 1)}
+          disabled={page === totalPages}
+        >
+          ›
+        </button>
+        <button
+          className="px-3 border rounded disabled:opacity-40"
+          onClick={() => handlePageChange(totalPages)}
+          disabled={page === totalPages}
+        >
+          »
+        </button>
         <label className="ml-3 text-sm text-gray-600">
           Rows:
-          <select className="ml-2 border rounded px-2 py-1" value={pageSize} onChange={(e) => handlePageSizeChange(Number(e.target.value))}>
-            {pageSizeOptions.map((n) => <option key={n} value={n}>{n}</option>)}
+          <select
+            className="ml-2 border rounded px-2 py-1"
+            value={pageSize}
+            onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+          >
+            {pageSizeOptions.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
           </select>
         </label>
       </div>
