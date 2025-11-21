@@ -1,11 +1,16 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
 import PageHeader from "../../components/PageHeader";
 import SettlementDetailsFilter from "../../components/SettlementDetailsFilter";
-import { useListSessionsMutation } from "../../app/services/sessionApi";
+import {
+  useListSessionsMutation,
+  useCalculateSettlementByIdMutation,
+} from "../../app/services/sessionApi";
 import DataTable from "../../components/DataTable";
 import ServerPager from "../../components/ServerPager";
 import { formatDate } from "../../Utils/date";
 import SettlementView from "./ViewSettlementDetailById";
+import ViewSettlementSuccess from "./ViewSettlementSuccess";
+import "primeicons/primeicons.css"; // ✅ add PrimeIcons import here
 
 type Session = {
   sessionId: string;
@@ -23,6 +28,8 @@ type SessionFilters = {
 export default function SettlementDetails() {
   const [active, setActive] = useState(false);
   const [listSessions] = useListSessionsMutation();
+  const [calculateSettlement, { isLoading: isCalculating }] =
+    useCalculateSettlementByIdMutation();
 
   const [sessions, setSessions] = useState<Session[]>([]);
   const [page, setPage] = useState(1);
@@ -34,18 +41,30 @@ export default function SettlementDetails() {
     null
   );
 
-  // ✅ minimal: toggle function
-  const toggleSelect = (id: string) =>
+  // used to force SettlementView or Success view to re-fetch after calculation
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const toggleSelect = (id: string) => {
     setSelectedSessionId((prev) => (prev === id ? null : id));
+    setShowSuccess(false);
+  };
+
+  const handleCalculate = async (id: string) => {
+    setSelectedSessionId(id);
+    setShowSuccess(false);
+    try {
+      await calculateSettlement(id).unwrap(); // call GET /settlements/calculate/:id
+      await fetchSessions(page, pageSize, filters); // refresh same page
+      setRefreshTick((t) => t + 1);
+      setShowSuccess(true);
+    } catch (e: any) {
+      setError(e?.data?.message || "Failed to calculate settlement");
+    }
+  };
 
   const columns = useMemo(
     () => [
-      {
-        header: "S.N.",
-        render: (_: Session, _i: number, startIndex?: number) =>
-          (startIndex ?? 0) + _i + 1,
-        className: "w-[60px] text-center",
-      },
       { header: "SESSION ID", accessor: "sessionId" as const },
       {
         header: "START DATE",
@@ -71,28 +90,47 @@ export default function SettlementDetails() {
 
           if (s.sessionStatus === "PREPARED")
             return (
-              <>
+              <div className="flex items-center gap-3">
+                {/* 👁️ View / Hide */}
                 <button
                   onClick={() => toggleSelect(String(s.sessionId))}
-                  className="text-blue-600 hover:underline mr-2"
+                  className="text-blue-600 hover:underline flex items-center gap-1"
                 >
+                  <i
+                    className={`pi ${
+                      isOpen ? "pi-eye-slash" : "pi-eye"
+                    } text-base`}
+                  ></i>
                   {label}
                 </button>
+
+                {/* 🧮 Calculate */}
                 <button
-                  onClick={() => console.log("Calculate clicked", s.sessionId)}
-                  className="text-green-600 hover:underline"
+                  onClick={() => handleCalculate(String(s.sessionId))}
+                  className="text-green-600 hover:underline flex items-center gap-1"
+                  disabled={
+                    isCalculating && selectedSessionId === String(s.sessionId)
+                  }
                 >
-                  Calculate
+                  <i className="pi pi-calculator text-base"></i>
+                  {isCalculating && selectedSessionId === String(s.sessionId)
+                    ? "Calculating…"
+                    : "Calculate"}
                 </button>
-              </>
+              </div>
             );
 
           if (s.sessionStatus === "CALCULATED")
             return (
               <button
                 onClick={() => toggleSelect(String(s.sessionId))}
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 hover:underline flex items-center gap-1"
               >
+                <i
+                  className={`pi ${
+                    isOpen ? "pi-eye-slash" : "pi-eye"
+                  } text-base`}
+                ></i>
                 {label}
               </button>
             );
@@ -102,7 +140,7 @@ export default function SettlementDetails() {
         className: "text-left",
       },
     ],
-    [selectedSessionId] // ✅ minimal: so the label updates
+    [selectedSessionId, isCalculating]
   );
 
   const fetchSessions = useCallback(
@@ -115,7 +153,7 @@ export default function SettlementDetails() {
       setError(null);
       try {
         const res = await listSessions({
-          page: nextPage - 1,
+          page: nextPage - 1, // backend is 0-based
           size: nextPageSize,
           filters: nextFilters,
         }).unwrap();
@@ -154,17 +192,18 @@ export default function SettlementDetails() {
     setFilters(payload);
     fetchSessions(1, pageSize, payload);
     setSelectedSessionId(null);
+    setShowSuccess(false);
   };
 
   const handleClearFilters = () => {
     setFilters({});
     fetchSessions(1, pageSize, {});
     setSelectedSessionId(null);
+    setShowSuccess(false);
   };
 
   const startIdx = (page - 1) * pageSize;
 
-  // Index of selected row to split the table
   const selectedIdx =
     selectedSessionId != null
       ? sessions.findIndex(
@@ -209,7 +248,6 @@ export default function SettlementDetails() {
               />
             ) : (
               <>
-                {/* Top table — WITH header */}
                 <DataTable
                   data={sessions.slice(0, selectedIdx + 1)}
                   columns={columns}
@@ -218,12 +256,28 @@ export default function SettlementDetails() {
                   maxHeight="60vh"
                 />
 
-                {/* Inline settlement view */}
+                {/* ✅ Swap view component based on showSuccess */}
                 <div className="mt-2 mb-4 border rounded-lg bg-white">
-                  <SettlementView id={selectedSessionId!} />
+                  {isCalculating && selectedSessionId && (
+                    <div className="p-3 text-sm text-gray-600 border-b">
+                      Calculating settlement for{" "}
+                      <span className="font-medium">{selectedSessionId}</span>…
+                    </div>
+                  )}
+                  {selectedSessionId &&
+                    (showSuccess ? (
+                      <ViewSettlementSuccess
+                        id={selectedSessionId}
+                        key={`${selectedSessionId}-${refreshTick}`}
+                      />
+                    ) : (
+                      <SettlementView
+                        id={selectedSessionId}
+                        key={`${selectedSessionId}-${refreshTick}`}
+                      />
+                    ))}
                 </div>
 
-                {/* Bottom table — NO header */}
                 <DataTable
                   data={sessions.slice(selectedIdx + 1)}
                   columns={columns}
